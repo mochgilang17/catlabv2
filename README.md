@@ -1,3 +1,4 @@
+<img width="2000" height="2000" alt="Desain tanpa judul (2)" src="https://github.com/user-attachments/assets/29519e3c-5d9b-46d8-a89a-235a6e5b9f19" />
 # CATLAB — Platform Latihan & Tryout CAT CPNS
 
 Platform latihan dan simulasi ujian Computer Assisted Test (CAT) CPNS berbasis web modern, minimalis, dan profesional dengan sistem penilaian riil (TWK, TIU, TKP), manajemen kuota, dan pembahasan lengkap.
@@ -153,4 +154,4 @@ Akses di browser melalui: `http://localhost:8000` atau `http://127.0.0.1:8000`.
 2. **Idempotent Test Creation:** Database transaction dengan `lockForUpdate` mencegah eksploitasi pengurangan kuota ganda akibat multi-tab / double submit / refresh halaman.
 3. **Role Authorization:** Akses panel `/admin` diamankan middleware `admin` dan kebijakan otorisasi `TestPolicy` memastikan user tidak dapat melihat atau mengubah hasil ujian pengguna lain.
 
-<img width="2000" height="2000" alt="Desain tanpa judul (2)" src="https://github.com/user-attachments/assets/29519e3c-5d9b-46d8-a89a-235a6e5b9f19" />
+
