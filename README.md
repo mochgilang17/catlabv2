@@ -152,3 +152,5 @@ Akses di browser melalui: `http://localhost:8000` atau `http://127.0.0.1:8000`.
 1. **Anti-Cheat Soal:** Kunci jawaban dan bobot nilai di-filter di level backend saat sesi tes berlangsung, sehingga pengguna tidak dapat mengintip jawaban via Inspect Element / Network Tab.
 2. **Idempotent Test Creation:** Database transaction dengan `lockForUpdate` mencegah eksploitasi pengurangan kuota ganda akibat multi-tab / double submit / refresh halaman.
 3. **Role Authorization:** Akses panel `/admin` diamankan middleware `admin` dan kebijakan otorisasi `TestPolicy` memastikan user tidak dapat melihat atau mengubah hasil ujian pengguna lain.
+
+<img width="2000" height="2000" alt="Desain tanpa judul (2)" src="https://github.com/user-attachments/assets/29519e3c-5d9b-46d8-a89a-235a6e5b9f19" />
