@@ -14,9 +14,15 @@ class StartTestRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_ids' => ['nullable', 'array'],
-            'category_ids.*' => ['integer', 'exists:categories,id'],
-            'question_count' => ['nullable', 'integer', 'min:5', 'max:110'],
+            'exam_set_id' => ['required', 'integer', 'exists:exam_sets,id'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'exam_set_id.required' => 'Silakan pilih paket soal terlebih dahulu.',
+            'exam_set_id.exists' => 'Paket soal yang dipilih tidak valid.',
         ];
     }
 }

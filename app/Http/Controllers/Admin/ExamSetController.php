@@ -1,0 +1,135 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ExamSetRequest;
+use App\Models\Category;
+use App\Models\ExamSet;
+use App\Models\Question;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class ExamSetController extends Controller
+{
+    public function index(): View
+    {
+        $examSets = ExamSet::withCount('examSetQuestions')
+            ->orderBy('order')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.exam-sets.index', compact('examSets'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.exam-sets.create', [
+            'examSet' => null,
+            'questions' => $this->questionOptions(),
+        ]);
+    }
+
+    public function store(ExamSetRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $data['slug'] = ExamSet::generateSlug($data['name']);
+
+        $questionIds = $request->input('question_ids', []);
+        unset($data['question_ids']);
+
+        DB::transaction(function () use ($data, $questionIds) {
+            $examSet = ExamSet::create($data);
+            $this->syncQuestions($examSet, $questionIds);
+        });
+
+        return redirect()->route('admin.exam-sets.index')->with('success', 'Paket soal berhasil ditambahkan.');
+    }
+
+    public function edit(ExamSet $examSet): View
+    {
+        $examSet->load('examSetQuestions');
+
+        return view('admin.exam-sets.edit', [
+            'examSet' => $examSet,
+            'questions' => $this->questionOptions(),
+        ]);
+    }
+
+    public function update(ExamSetRequest $request, ExamSet $examSet): RedirectResponse
+    {
+        $data = $request->validated();
+
+        if ($data['name'] !== $examSet->name) {
+            $data['slug'] = ExamSet::generateSlug($data['name'], $examSet->id);
+        }
+
+        $questionIds = $request->input('question_ids', []);
+        unset($data['question_ids']);
+
+        DB::transaction(function () use ($examSet, $data, $questionIds) {
+            $examSet->update($data);
+            $this->syncQuestions($examSet, $questionIds);
+        });
+
+        return redirect()->route('admin.exam-sets.index')->with('success', 'Paket soal berhasil diperbarui.');
+    }
+
+    public function destroy(ExamSet $examSet): RedirectResponse
+    {
+        if ($examSet->tests()->exists()) {
+            return back()->with('error', 'Paket soal tidak dapat dihapus karena sudah pernah dikerjakan.');
+        }
+
+        $examSet->delete();
+
+        return redirect()->route('admin.exam-sets.index')->with('success', 'Paket soal berhasil dihapus.');
+    }
+
+    public function toggle(ExamSet $examSet): RedirectResponse
+    {
+        $examSet->update(['is_active' => ! $examSet->is_active]);
+
+        return back()->with('success', 'Status paket soal diperbarui.');
+    }
+
+    /**
+     * Soal yang bisa dipilih admin, dikelompokkan per kategori utama.
+     */
+    protected function questionOptions()
+    {
+        $parents = Category::parents()->orderBy('order')->get();
+
+        return Question::with(['category', 'subcategory'])
+            ->where('is_active', true)
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->when($parents->isNotEmpty(), fn ($q) => $q->whereIn('category_id', $parents->pluck('id')))
+            ->orderBy('category_id')
+            ->orderBy('order')
+            ->get()
+            ->sortBy(fn ($question) => sprintf('%03d-%03d', (int) $question->category_id, (int) $question->id))
+            ->groupBy(fn ($question) => $question->category?->name ?? 'Tanpa Kategori');
+    }
+
+    /**
+     * Sinkronkan daftar soal anggota paket dengan urutan sesuai urutan pengiriman.
+     *
+     * @param  array<int,int>  $questionIds
+     */
+    protected function syncQuestions(ExamSet $examSet, array $questionIds): void
+    {
+        // Hilangkan duplikat, pertahankan urutan asli.
+        $ids = array_values(array_unique(array_map('intval', $questionIds)));
+
+        $examSet->examSetQuestions()->delete();
+
+        foreach ($ids as $index => $questionId) {
+            $examSet->examSetQuestions()->create([
+                'question_id' => $questionId,
+                'order' => $index + 1,
+            ]);
+        }
+    }
+}

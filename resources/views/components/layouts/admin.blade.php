@@ -6,6 +6,7 @@
         ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => route('admin.dashboard'), 'icon' => 'dashboard'],
         ['key' => 'questions', 'label' => 'Soal', 'route' => route('admin.questions.index'), 'icon' => 'document'],
         ['key' => 'categories', 'label' => 'Kategori', 'route' => route('admin.categories.index'), 'icon' => 'folder'],
+        ['key' => 'exam-sets', 'label' => 'Paket Soal', 'route' => route('admin.exam-sets.index'), 'icon' => 'clipboard-list'],
         ['key' => 'packages', 'label' => 'Paket', 'route' => route('admin.packages.index'), 'icon' => 'cube'],
         ['key' => 'users', 'label' => 'User', 'route' => route('admin.users.index'), 'icon' => 'users'],
         ['key' => 'transactions', 'label' => 'Transaksi', 'route' => route('admin.transactions.index'), 'icon' => 'credit-card'],

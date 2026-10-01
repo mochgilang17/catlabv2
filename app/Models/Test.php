@@ -19,6 +19,7 @@ class Test extends Model
     protected $fillable = [
         'user_id',
         'user_package_id',
+        'exam_set_id',
         'quota_source',
         'status',
         'total_questions',
@@ -55,6 +56,11 @@ class Test extends Model
     public function userPackage(): BelongsTo
     {
         return $this->belongsTo(UserPackage::class);
+    }
+
+    public function examSet(): BelongsTo
+    {
+        return $this->belongsTo(ExamSet::class);
     }
 
     public function testQuestions(): HasMany

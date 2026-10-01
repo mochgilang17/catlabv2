@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\StartTestRequest;
 use App\Models\Category;
+use App\Models\ExamSet;
 use App\Models\Test;
 use App\Models\TestAnswer;
 use App\Models\TestQuestion;
@@ -40,11 +41,17 @@ class TestController extends Controller
             ->orderBy('order')
             ->get();
 
+        $examSets = ExamSet::active()
+            ->with(['questions' => fn ($q) => $q->where('is_active', true)->with('category')])
+            ->orderBy('order')
+            ->get();
+
         return view('user.tests.create', [
             'categories' => $categories,
+            'examSets' => $examSets,
             'quotaLeft' => $user->totalQuotaLeft(),
-            'defaultCount' => (int) config('catlab.questions_per_test.total', 40),
-            'duration' => (int) config('catlab.default_duration', 60),
+            'defaultCount' => (int) setting('questions_per_test', config('catlab.questions_per_test.total', 40)),
+            'duration' => (int) setting('default_duration', config('catlab.default_duration', 60)),
         ]);
     }
 
@@ -56,8 +63,7 @@ class TestController extends Controller
         try {
             $test = $this->tests->startTest(
                 $request->user(),
-                $request->input('category_ids', []),
-                $request->input('question_count'),
+                (int) $request->input('exam_set_id'),
             );
         } catch (RuntimeException $e) {
             return redirect()->route('user.tests.create')->with('error', $e->getMessage());

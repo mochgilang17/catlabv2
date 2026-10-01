@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\ExamSet;
 use App\Models\Package;
 use App\Models\Question;
 use App\Models\Setting;
@@ -95,6 +96,11 @@ class DatabaseSeeder extends Seeder
         // Soal contoh
         // ---------------------------------------------------------------
         $this->seedQuestions($parentMap, $subMap);
+
+        // ---------------------------------------------------------------
+        // Paket soal contoh (Paket Soal 1)
+        // ---------------------------------------------------------------
+        $this->seedExamSets();
 
         // ---------------------------------------------------------------
         // Paket
@@ -248,6 +254,29 @@ class DatabaseSeeder extends Seeder
                     'order' => $idx,
                 ]);
             }
+        }
+    }
+
+    protected function seedExamSets(): void
+    {
+        $examSet = ExamSet::updateOrCreate(
+            ['slug' => 'paket-soal-1'],
+            [
+                'name' => 'Paket Soal 1',
+                'description' => 'Paket latihan contoh dengan urutan soal tetap.',
+                'is_active' => true,
+                'order' => 1,
+            ]
+        );
+
+        $questionIds = Question::active()->orderBy('category_id')->orderBy('id')->pluck('id');
+        $examSet->examSetQuestions()->delete();
+
+        foreach ($questionIds as $index => $questionId) {
+            $examSet->examSetQuestions()->create([
+                'question_id' => $questionId,
+                'order' => $index + 1,
+            ]);
         }
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Category;
+use App\Models\ExamSet;
 use App\Models\Question;
 use App\Models\Test;
 use App\Models\TestAnswer;
@@ -21,17 +21,18 @@ use RuntimeException;
 class TestService
 {
     /**
-     * Membuat sesi tes baru untuk user.
+     * Membuat sesi tes baru untuk user berdasarkan paket soal tetap.
      *
-     * @param  array<int,int>  $categoryIds  Kategori utama yang dipilih (kosong = semua)
-     * @param  int|null  $questionCount  Jumlah soal (null = default config)
+     * Soal diambil dari paket soal (exam set) yang dipilih user, sehingga
+     * setiap user mengerjakan set soal yang sama untuk paket yang sama.
+     *
+     * @param  int  $examSetId  ID paket soal yang dipilih
      */
-    public function startTest(User $user, array $categoryIds = [], ?int $questionCount = null): Test
+    public function startTest(User $user, int $examSetId): Test
     {
-        $questionCount = $questionCount ?? (int) setting('questions_per_test', config('catlab.questions_per_test.total', 40));
         $duration = (int) setting('default_duration', config('catlab.default_duration', 60));
 
-        return DB::transaction(function () use ($user, $categoryIds, $questionCount, $duration) {
+        return DB::transaction(function () use ($user, $examSetId, $duration) {
             // Lock row user untuk mencegah race condition pada kuota
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
@@ -44,6 +45,12 @@ class TestService
                 return $ongoing;
             }
 
+            $examSet = ExamSet::whereKey($examSetId)->active()->first();
+
+            if (! $examSet) {
+                throw new RuntimeException('Paket soal tidak tersedia.');
+            }
+
             // Tentukan sumber kuota: gratis dulu, lalu kuota paket aktif
             [$quotaSource, $userPackage] = $this->resolveQuota($lockedUser);
 
@@ -51,11 +58,10 @@ class TestService
                 throw new RuntimeException('Kuota tes Anda telah habis. Silakan beli paket untuk melanjutkan.');
             }
 
-            // Ambil soal random sesuai kategori yang tersedia & paket yang diizinkan
-            $questions = $this->pickQuestions($lockedUser, $categoryIds, $questionCount, $userPackage);
+            $questions = $this->pickQuestions($examSet, $userPackage);
 
             if ($questions->isEmpty()) {
-                throw new RuntimeException('Belum ada soal tersedia untuk kategori yang dipilih.');
+                throw new RuntimeException('Paket soal ini belum memiliki soal. Silakan pilih paket lain.');
             }
 
             // Kurangi kuota
@@ -71,6 +77,7 @@ class TestService
             $test = Test::create([
                 'user_id' => $lockedUser->id,
                 'user_package_id' => $userPackage?->id,
+                'exam_set_id' => $examSet->id,
                 'quota_source' => $quotaSource,
                 'status' => Test::STATUS_IN_PROGRESS,
                 'total_questions' => $questions->count(),
@@ -121,32 +128,25 @@ class TestService
     }
 
     /**
-     * Ambil semua soal dari kategori yang tersedia & diizinkan.
+     * Ambil soal anggota paket soal yang aktif.
      */
-    protected function pickQuestions(User $user, array $categoryIds, ?int $count, ?UserPackage $userPackage)
+    protected function pickQuestions(ExamSet $examSet, ?UserPackage $userPackage)
     {
+        $questions = $examSet->questions()
+            ->where('questions.is_active', true)
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->get();
+
+        // Batasi sesuai kategori yang diizinkan paket pembelian (jika ada).
         $allowedByPackage = $userPackage?->package?->accessibleCategoryIds();
 
-        $query = Question::query()
-            ->where('is_active', true)
-            ->whereHas('category', fn ($q) => $q->where('is_active', true));
-
-        // Filter kategori utama yang diminta
-        if (! empty($categoryIds)) {
-            $query->whereIn('category_id', $categoryIds);
-        }
-
-        // Batasi sesuai paket
         if (! empty($allowedByPackage)) {
-            $query->whereIn('category_id', $allowedByPackage);
+            $questions = $questions->filter(
+                fn ($question) => in_array($question->category_id, $allowedByPackage, true)
+            )->values();
         }
 
-        // Ambil semua soal secara acak (jika count diberikan atau null, tetap acak)
-        if ($count) {
-            return $query->inRandomOrder()->limit($count)->get();
-        }
-
-        return $query->inRandomOrder()->get();
+        return $questions;
     }
 
     /**

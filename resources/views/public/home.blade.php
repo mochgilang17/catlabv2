@@ -11,17 +11,17 @@
     <x-public-header />
 
     <!-- Main Container: Soft Blue Gradient & Glassmorphism Background -->
-    <div class="relative overflow-hidden bg-gradient-to-br from-sky-50 via-white to-sky-50/40 min-h-screen">
+    <div class="relative min-h-screen overflow-hidden bg-slate-50">
         
         <!-- Floating Hero Section -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 lg:pt-12 lg:pb-20 relative z-10">
             <!-- Glassmorphism Floating Hero Container -->
-            <div class="bg-white/70 backdrop-blur-xl rounded-3xl p-6 sm:p-10 lg:p-14 shadow-2xl shadow-sky-100/60 border border-white/80">
+            <div class="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-10 lg:p-14">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
 
                     <!-- Left: Hero Text & Actions -->
                     <div class="flex flex-col items-center lg:items-start text-center lg:text-left">
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-100/70 border border-sky-200/60 text-xs font-bold uppercase tracking-wider text-sky-700 mb-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-50 border border-primary-100 text-xs font-bold uppercase tracking-wider text-primary-700 mb-5">
                             <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
                             {{ setting('site_tagline', config('catlab.tagline')) }}
                         </div>
@@ -31,7 +31,7 @@
                             <span class="relative inline-block text-slate-900 mt-1">
                                 {{ setting('site_name', config('catlab.name')) }}
                                 <!-- Decorative Underline -->
-                                <svg class="absolute -bottom-2 left-0 w-full h-3 text-sky-400" viewBox="0 0 200 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <svg class="absolute -bottom-2 left-0 w-full h-3 text-primary-500" viewBox="0 0 200 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M2 8.5C50 2 150 2 198 8.5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                                 </svg>
                             </span>
@@ -44,7 +44,7 @@
                         <!-- Action Buttons (Pill-shaped) -->
                         <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
                             @guest
-                                <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white bg-sky-500 hover:bg-sky-600 transition-all duration-200 shadow-lg shadow-sky-200 hover:-translate-y-0.5">
+                                <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white bg-accent-600 hover:bg-accent-700 transition-all duration-200 shadow-lg shadow-orange-200 hover:-translate-y-0.5">
                                     Mulai Tes Gratis (5x)
                                     <x-icon name="arrow-right" class="w-4 h-4" />
                                 </a>
@@ -70,10 +70,10 @@
                     <div class="relative w-full flex justify-center lg:justify-end">
                         <div class="relative w-full max-w-md aspect-video">
                             <!-- Decorative Organic Background Arch -->
-                            <div class="absolute inset-0 bg-sky-300 rounded-3xl transform rotate-1 scale-[0.98] opacity-50 filter blur-sm"></div>
+                            <div class="absolute inset-0 rounded-3xl bg-primary-200/60 rotate-1 scale-[0.98]"></div>
 
                             <!-- Main Frame Slider with Glass Border -->
-                            <div class="relative w-full h-full bg-white rounded-3xl overflow-hidden shadow-xl shadow-sky-200/50 border-4 border-white">
+                            <div class="relative w-full h-full bg-white rounded-3xl overflow-hidden shadow-xl shadow-slate-900/10 border border-slate-200">
                                 @if(count($sliderImages) > 0)
                                     @php
                                         $sliderUrls = array_map(fn($img) => asset('storage/' . $img), array_values($sliderImages));
@@ -117,8 +117,8 @@
                                         </div>
                                     </div>
                                 @else
-                                    <div class="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-tr from-sky-50 to-white">
-                                        <div class="w-16 h-16 rounded-2xl bg-sky-100 flex items-center justify-center text-sky-600 mb-4 shadow-inner">
+                                    <div class="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-tr from-primary-50 to-white">
+                                        <div class="w-16 h-16 rounded-2xl bg-primary-100 flex items-center justify-center text-primary-600 mb-4 shadow-inner">
                                             <x-icon name="trophy" class="w-8 h-8" />
                                         </div>
                                         <h3 class="text-base font-bold text-slate-800">Simulasi CAT CPNS</h3>
@@ -135,7 +135,7 @@
             </div>
 
             <!-- Floating Stats Bar (Elevated Horizontal Card) -->
-            <div class="mt-10 lg:mt-12 bg-white/80 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 border border-white">
+            <div class="mt-10 lg:mt-12 bg-white rounded-2xl p-6 sm:p-8 shadow-card border border-slate-200/70">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-100">
                     
                     <div class="flex flex-col items-center text-center pt-3 md:pt-0">
@@ -369,7 +369,7 @@
                         </div>
 
                         <div class="mt-8">
-                            <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all {{ $featured ? 'bg-sky-500 hover:bg-sky-600 text-white shadow-md shadow-sky-200' : 'bg-slate-900 hover:bg-slate-800 text-white' }}">
+                            <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all {{ $featured ? 'bg-accent-600 hover:bg-accent-700 text-white shadow-md shadow-orange-200' : 'bg-slate-900 hover:bg-slate-800 text-white' }}">
                                 Pilih Paket Ini
                             </a>
                         </div>

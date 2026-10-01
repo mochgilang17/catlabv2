@@ -18,6 +18,7 @@ class PackageRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'price' => ['required', 'numeric', 'min:0'],
             'quota' => ['required', 'integer', 'min:1'],
+            'valid_days' => ['nullable', 'integer', 'min:0'],
             'features' => ['nullable', 'array'],
             'features.*' => ['nullable', 'string', 'max:255'],
             'category_ids' => ['nullable', 'array'],

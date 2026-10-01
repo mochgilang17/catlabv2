@@ -9,11 +9,31 @@
 
     html {
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         scroll-behavior: smooth;
     }
 
     body {
         @apply bg-slate-50 text-slate-800;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display tracking-tight;
+    }
+
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+        @apply outline-none ring-2 ring-primary-600 ring-offset-2 ring-offset-white rounded-md;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.001ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.001ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 }
 

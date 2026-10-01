@@ -70,7 +70,7 @@ class TransactionService
                 'quota' => $package->quota,
                 'quota_used' => 0,
                 'starts_at' => now(),
-                'expires_at' => null,
+                'expires_at' => $package->valid_days > 0 ? now()->addDays($package->valid_days) : null,
                 'is_active' => true,
             ]);
 

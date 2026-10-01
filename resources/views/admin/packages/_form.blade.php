@@ -43,6 +43,13 @@
                            value="{{ old('quota', $package->quota ?? '') }}" class="form-input" required>
                     @error('quota') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
+                <div>
+                    <label for="valid_days" class="form-label">Masa Berlaku (hari)</label>
+                    <input id="valid_days" type="number" name="valid_days" min="0"
+                           value="{{ old('valid_days', $package->valid_days ?? 0) }}" class="form-input">
+                    <p class="mt-1 text-xs text-slate-400">Isi 0 untuk tanpa batas waktu.</p>
+                    @error('valid_days') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
             </div>
 
             {{-- Input Benefit / Fasilitas Custom --}}

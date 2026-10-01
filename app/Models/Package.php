@@ -17,6 +17,7 @@ class Package extends Model
         'description',
         'price',
         'quota',
+        'valid_days',
         'features',
         'category_ids',
         'is_active',
@@ -28,6 +29,7 @@ class Package extends Model
         return [
             'price' => 'decimal:2',
             'quota' => 'integer',
+            'valid_days' => 'integer',
             'category_ids' => 'array',
             'features' => 'array',
             'is_active' => 'boolean',

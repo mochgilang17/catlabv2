@@ -74,6 +74,9 @@ Route::middleware(['auth', 'admin'])
         Route::resource('packages', Admin\PackageController::class)->except('show');
         Route::post('packages/{package}/toggle', [Admin\PackageController::class, 'toggle'])->name('packages.toggle');
 
+        Route::resource('exam-sets', Admin\ExamSetController::class)->except('show');
+        Route::post('exam-sets/{examSet}/toggle', [Admin\ExamSetController::class, 'toggle'])->name('exam-sets.toggle');
+
         // User
         Route::resource('users', Admin\UserController::class);
         Route::post('users/{user}/toggle', [Admin\UserController::class, 'toggle'])->name('users.toggle');
