@@ -12,6 +12,7 @@ class Question extends Model
     use HasFactory;
 
     public const SCORING_CORRECT = 'correct';
+
     public const SCORING_WEIGHTED = 'weighted';
 
     protected $fillable = [
@@ -45,6 +46,11 @@ class Question extends Model
     public function options(): HasMany
     {
         return $this->hasMany(QuestionOption::class)->orderBy('order');
+    }
+
+    public function examSetQuestions(): HasMany
+    {
+        return $this->hasMany(ExamSetQuestion::class);
     }
 
     public function isWeighted(): bool

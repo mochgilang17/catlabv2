@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ExamSetRequest;
 use App\Models\Category;
 use App\Models\ExamSet;
+use App\Models\ExamSetQuestion;
 use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -54,7 +54,7 @@ class ExamSetController extends Controller
 
         return view('admin.exam-sets.edit', [
             'examSet' => $examSet,
-            'questions' => $this->questionOptions(),
+            'questions' => $this->questionOptions($examSet->id),
         ]);
     }
 
@@ -95,21 +95,29 @@ class ExamSetController extends Controller
         return back()->with('success', 'Status paket soal diperbarui.');
     }
 
-    /**
-     * Soal yang bisa dipilih admin, dikelompokkan per kategori utama.
-     */
-    protected function questionOptions()
+    protected function questionOptions(?int $currentExamSetId = null)
     {
         $parents = Category::parents()->orderBy('order')->get();
+
+        // Peta question_id => [nama paket] yang memakainya (selain paket yang sedang diedit).
+        $usedIn = ExamSetQuestion::query()
+            ->with('examSet:id,name')
+            ->when($currentExamSetId, fn ($q) => $q->where('exam_set_id', '!=', $currentExamSetId))
+            ->get()
+            ->groupBy('question_id')
+            ->map(fn ($rows) => $rows->map(fn ($row) => $row->examSet?->name)->filter()->values());
 
         return Question::with(['category', 'subcategory'])
             ->where('is_active', true)
             ->whereHas('category', fn ($q) => $q->where('is_active', true))
             ->when($parents->isNotEmpty(), fn ($q) => $q->whereIn('category_id', $parents->pluck('id')))
-            ->orderBy('category_id')
-            ->orderBy('order')
             ->get()
             ->sortBy(fn ($question) => sprintf('%03d-%03d', (int) $question->category_id, (int) $question->id))
+            ->map(function (Question $question) use ($usedIn) {
+                $question->used_in_sets = $usedIn->get($question->id, collect())->all();
+
+                return $question;
+            })
             ->groupBy(fn ($question) => $question->category?->name ?? 'Tanpa Kategori');
     }
 

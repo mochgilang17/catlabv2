@@ -23,9 +23,6 @@ class TestService
     /**
      * Membuat sesi tes baru untuk user berdasarkan paket soal tetap.
      *
-     * Soal diambil dari paket soal (exam set) yang dipilih user, sehingga
-     * setiap user mengerjakan set soal yang sama untuk paket yang sama.
-     *
      * @param  int  $examSetId  ID paket soal yang dipilih
      */
     public function startTest(User $user, int $examSetId): Test

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class ExamSet extends Model
@@ -44,7 +45,7 @@ class ExamSet extends Model
         $i = 1;
 
         while (static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
-            $slug = $base . '-' . (++$i);
+            $slug = $base.'-'.(++$i);
         }
 
         return $slug;
@@ -57,7 +58,17 @@ class ExamSet extends Model
 
     public function questions(): BelongsToMany
     {
-        return $this->belongsToMany(Question::class, 'exam_set_questions')->withPivot('order')->orderBy('exam_set_questions.order');
+        return $this->belongsToMany(Question::class, 'exam_set_questions')
+            ->withPivot('order')
+            ->orderBy('exam_set_questions.order');
+    }
+
+    public function questionIdsUsedInOtherSets(): Collection
+    {
+        return ExamSetQuestion::query()
+            ->where('exam_set_id', '!=', $this->getKey())
+            ->pluck('question_id')
+            ->map(fn ($id) => (int) $id);
     }
 
     public function tests(): HasMany

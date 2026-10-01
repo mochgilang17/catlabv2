@@ -45,11 +45,26 @@
         </div>
     </div>
 
-    <div class="card p-6" x-data="{ filter: '' }">
+    @php
+        $categoryNames = $questions->keys()->all();
+        $availableCount = $questions->flatten()->filter(fn ($q) => empty($q->used_in_sets))->count();
+        $usedCount = $totalQuestions - $availableCount;
+    @endphp
+
+    <div class="card p-6"
+         x-data="{
+             filter: '',
+             category: 'all',
+             avail: 'all',
+             matches(text, subcats) {
+                 const q = this.filter.toLowerCase();
+                 return q === '' || text.toLowerCase().includes(q) || subcats.some(s => s.toLowerCase().includes(q));
+             }
+         }">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h2 class="font-semibold text-navy-900">Pilih Soal</h2>
-                <p class="mt-1 text-sm text-slate-500">Centang soal yang menjadi anggota paket. Urutan mengikuti centang pertama.</p>
+                <p class="mt-1 text-sm text-slate-500">Centang soal yang menjadi anggota paket. Urutan mengikuti urutan menampilkan.</p>
             </div>
             <span class="badge-brand">{{ count($selected) }} dipilih dari {{ $totalQuestions }} soal</span>
         </div>
@@ -59,30 +74,66 @@
                 Belum ada soal aktif. Tambahkan soal terlebih dahulu di menu Soal.
             </div>
         @else
-            <div class="mt-4">
-                <input type="search" x-model="filter" class="form-input" placeholder="Cari soal...">
+            {{-- Filter --}}
+            <div class="mt-5 grid gap-3 sm:grid-cols-3">
+                <div class="sm:col-span-1">
+                    <label for="filter-text" class="form-label">Cari Soal</label>
+                    <input id="filter-text" type="search" x-model="filter" class="form-input" placeholder="Kata kunci soal...">
+                </div>
+                <div>
+                    <label for="filter-category" class="form-label">Kategori</label>
+                    <select id="filter-category" x-model="category" class="form-select">
+                        <option value="all">Semua kategori</option>
+                        @foreach($categoryNames as $name)
+                            <option value="{{ $name }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="filter-avail" class="form-label">Ketersediaan</label>
+                    <select id="filter-avail" x-model="avail" class="form-select">
+                        <option value="all">Semua soal</option>
+                        <option value="available">Belum dipakai paket lain ({{ $availableCount }})</option>
+                        <option value="used">Sudah dipakai paket lain ({{ $usedCount }})</option>
+                    </select>
+                </div>
             </div>
 
             <div class="mt-5 space-y-6">
                 @foreach($questions as $categoryName => $items)
-                    <div x-show="filter === '' || {{ Illuminate\Support\Js::from($items->pluck('question_text')->map(fn ($t) => mb_substr($t, 0, 120))->all()) }}.some(t => t.toLowerCase().includes(filter.toLowerCase()))">
-                        <p class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">{{ $categoryName }}</p>
+                    <div x-show="category === 'all' || category === {{ Illuminate\Support\Js::from($categoryName) }}">
+                        <div class="mb-3 flex items-center justify-between">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ $categoryName }}</p>
+                            <span class="badge-slate">{{ $items->count() }} soal</span>
+                        </div>
                         <div class="space-y-2">
                             @foreach($items as $question)
+                                @php
+                                    $usedIn = $question->used_in_sets ?? [];
+                                    $hasOther = ! empty($usedIn);
+                                @endphp
                                 <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:bg-slate-50"
-                                       x-show="filter === '' || {{ Illuminate\Support\Js::from(mb_substr($question->question_text, 0, 120)) }}.toLowerCase().includes(filter.toLowerCase())">
+                                       x-show="(avail === 'all' || (avail === 'used') === {{ $hasOther ? 'true' : 'false' }})
+                                               && matches({{ Illuminate\Support\Js::from(mb_substr($question->question_text, 0, 160)) }}, {{ Illuminate\Support\Js::from([$categoryName, $question->subcategory?->name ?? '']) }})">
                                     <input type="checkbox" name="question_ids[]" value="{{ $question->id }}"
                                            class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
                                            @checked(in_array($question->id, $selected, true))>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm text-slate-700">{{ \Illuminate\Support\Str::limit($question->question_text, 140) }}</span>
-                                        <span class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                                        <span class="mt-1 flex flex-wrap items-center gap-2 text-xs">
                                             @if($question->subcategory)
                                                 <span class="badge-slate">{{ $question->subcategory->name }}</span>
                                             @endif
                                             <span class="badge-{{ $question->isWeighted() ? 'amber' : 'slate' }}">
                                                 {{ $question->isWeighted() ? 'Berbobot' : 'Pilihan ganda' }}
                                             </span>
+                                            @if($hasOther)
+                                                <span class="badge-navy" title="{{ implode(', ', $usedIn) }}">
+                                                    <x-icon name="information" class="h-3 w-3" /> Sudah di: {{ implode(', ', $usedIn) }}
+                                                </span>
+                                            @else
+                                                <span class="badge-green">Belum dipakai</span>
+                                            @endif
                                         </span>
                                     </span>
                                 </label>
@@ -92,6 +143,18 @@
                 @endforeach
             </div>
         @endif
+    </div>
+
+    <div class="card p-6">
+        <h2 class="font-semibold text-navy-900">Ringkasan Komposisi</h2>
+        <p class="mt-1 text-sm text-slate-500">Distribusi soal terpilih per kategori utama.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            @foreach($questions as $categoryName => $items)
+                @php($count = $items->whereIn('id', $selected)->count())
+                <span class="badge-{{ $count > 0 ? 'brand' : 'slate' }}">{{ $categoryName }}: {{ $count }}</span>
+            @endforeach
+            <span class="badge-navy">Total: {{ count($selected) }}</span>
+        </div>
     </div>
 
     <div class="flex justify-end gap-3">
