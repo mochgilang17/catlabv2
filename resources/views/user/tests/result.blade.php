@@ -95,9 +95,9 @@
                         @foreach($question->options as $option)
                             @php
                                 $isSelected = $selectedId == $option->id;
-                                $isCorrect = $question->isWeighted() ? false : $option->is_correct;
-                                $border = $isCorrect ? 'border-emerald-300 bg-emerald-50'
-                                    : ($isSelected && ! $isCorrect ? 'border-red-300 bg-red-50' : 'border-slate-200');
+                                $isCorrect = $question->isWeighted() ? ($option->weight === 5) : $option->is_correct;
+                                $border = $isSelected && !$isCorrect ? 'border-red-300 bg-red-50'
+                                    : ($isCorrect ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200');
                             @endphp
                             <div class="flex items-start gap-3 rounded-lg border px-4 py-2.5 {{ $border }}">
                                 <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold

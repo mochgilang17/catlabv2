@@ -32,6 +32,7 @@ class PackageController extends Controller
         $data = $request->validated();
         $data['slug'] = Package::generateSlug($data['name']);
         $data['category_ids'] = $request->input('category_ids');
+        $data['features'] = array_values(array_filter($request->input('features', [])));
 
         Package::create($data);
 
@@ -53,6 +54,7 @@ class PackageController extends Controller
         }
 
         $data['category_ids'] = $request->input('category_ids');
+        $data['features'] = array_values(array_filter($request->input('features', [])));
 
         $package->update($data);
 

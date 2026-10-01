@@ -32,8 +32,7 @@
                         @endif
                         <p class="mt-4 text-2xl font-extrabold text-navy-900">{{ rupiah($package->price) }}</p>
                         <div class="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
-                            <span class="badge-slate">{{ $package->quota }} tes</span>
-                            <span class="badge-slate">{{ $package->valid_days }} hari</span>
+                            <span class="badge-slate">{{ $package->quota }} kuota tes</span>
                             <span class="badge-slate">{{ $package->user_packages_count }}x dibeli</span>
                         </div>
 

@@ -110,9 +110,6 @@
                         <p class="mt-3 font-semibold text-navy-900">{{ $activePackage->package->name }}</p>
                         <p class="mt-1 text-sm text-slate-500">
                             Sisa {{ $activePackage->quotaLeft() }} tes
-                            @if($activePackage->expires_at)
-                                &middot; berlaku sampai {{ $activePackage->expires_at->translatedFormat('d M Y') }}
-                            @endif
                         </p>
                         <span class="badge-green mt-3">Aktif</span>
                     @else

@@ -41,14 +41,14 @@
                                 <x-icon name="check" class="h-4 w-4 text-emerald-500" />
                                 {{ $package->quota }} kali tes
                             </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="h-4 w-4 text-emerald-500" />
-                                Berlaku {{ $package->valid_days }} hari
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="h-4 w-4 text-emerald-500" />
-                                {{ $package->category_ids ? count($package->category_ids) . ' kategori soal' : 'Semua kategori soal' }}
-                            </li>
+                            @if(!empty($package->features))
+                                @foreach($package->features as $feature)
+                                    <li class="flex items-center gap-2">
+                                        <x-icon name="check" class="h-4 w-4 text-emerald-500" />
+                                        {{ $feature }}
+                                    </li>
+                                @endforeach
+                            @endif
                         </ul>
                         <a href="{{ route('user.transactions.create', $package) }}"
                            class="mt-6 w-full {{ $featured ? 'btn-brand' : 'btn-secondary' }}">

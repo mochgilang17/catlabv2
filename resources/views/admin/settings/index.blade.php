@@ -5,6 +5,9 @@
         @if(session('success'))
             <x-alert type="success" dismissible class="mt-6">{{ session('success') }}</x-alert>
         @endif
+        @if(session('error'))
+            <x-alert type="error" dismissible class="mt-6">{{ session('error') }}</x-alert>
+        @endif
 
         {{-- Tabs --}}
         <div class="mt-6 border-b border-slate-200">
@@ -34,7 +37,8 @@
                                     <div class="relative inline-block overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-1">
                                         <img src="{{ asset('storage/' . $values[$key]) }}" alt="{{ $def['label'] }}" class="h-20 w-auto object-cover rounded">
                                     </div>
-                                    <button type="submit" formaction="{{ route('admin.settings.remove-image', $key) }}" formmethod="POST" class="btn-ghost btn-sm text-red-600 hover:bg-red-50">
+                                    {{-- Tombol hapus terhubung ke form terpisah di luar (via form="...") --}}
+                                    <button type="submit" form="delete-form-{{ $key }}" class="btn-ghost btn-sm text-red-600 hover:bg-red-50">
                                         <x-icon name="trash" class="h-4 w-4" /> Hapus
                                     </button>
                                 </div>
@@ -56,5 +60,14 @@
                 <button type="submit" class="btn-brand">Simpan Perubahan</button>
             </div>
         </form>
+
+        {{-- Form hapus gambar (di LUAR form utama untuk menghindari nested form) --}}
+        @foreach($definitions as $key => $def)
+            @if($def['type'] === 'image' && !empty($values[$key]))
+                <form id="delete-form-{{ $key }}" method="POST" action="{{ route('admin.settings.remove-image', $key) }}" class="hidden">
+                    @csrf
+                </form>
+            @endif
+        @endforeach
     </div>
 </x-layouts.admin>

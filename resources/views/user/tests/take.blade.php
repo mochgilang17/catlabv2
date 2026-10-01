@@ -75,11 +75,7 @@
                             </div>
 
                             <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-                                <button type="button" class="btn-secondary"
-                                        :disabled="current === 0"
-                                        @click="prev()">
-                                    <x-icon name="arrow-left" class="h-4 w-4" /> Sebelumnya
-                                </button>
+                                <div></div> {{-- Spacer agar tombol tetap di kanan --}}
 
                                 <button type="button" class="btn-ghost btn-sm" @click="clear({{ $testQuestion->id }})">
                                     Hapus Jawaban
@@ -180,6 +176,18 @@
                 saving: false,
 
                 init() {
+                    // Cegah tombol back browser
+                    history.pushState(null, null, location.href);
+                    window.onpopstate = function () {
+                        history.go(1);
+                    };
+
+                    // Peringatan jika reload/keluar halaman
+                    window.addEventListener('beforeunload', (e) => {
+                        e.preventDefault();
+                        e.returnValue = '';
+                    });
+
                     // Timer dihitung dari sisa detik yang diberikan server.
                     setInterval(() => {
                         if (this.remaining > 0) {

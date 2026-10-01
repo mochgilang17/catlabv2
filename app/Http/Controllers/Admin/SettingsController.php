@@ -83,7 +83,7 @@ class SettingsController extends Controller
 
         foreach ($defs as $key => $def) {
             if ($def['type'] === 'image') {
-                $rules[$key] = ['nullable', 'image', 'max:2048'];
+                $rules[$key] = ['nullable', 'image', 'max:8192'];
             } elseif ($def['type'] === 'number') {
                 $rules[$key] = ['nullable', 'integer', 'min:0'];
             } else {

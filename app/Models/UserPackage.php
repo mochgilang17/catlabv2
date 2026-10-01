@@ -54,11 +54,12 @@ class UserPackage extends Model
 
     public function isExpired(): bool
     {
-        return $this->expires_at && $this->expires_at->isPast();
+        // Tanpa batas waktu (selama kuota masih ada)
+        return false;
     }
 
     public function isUsable(): bool
     {
-        return $this->is_active && ! $this->isExpired() && $this->quotaLeft() > 0;
+        return $this->is_active && $this->quotaLeft() > 0;
     }
 }

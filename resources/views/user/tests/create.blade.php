@@ -42,7 +42,7 @@
                         </span>
                         <div>
                             <p class="text-sm font-semibold text-navy-900">Sisa kuota: {{ $quotaLeft }} tes</p>
-                            <p class="text-xs text-slate-500">1 sesi tes menggunakan 1 kuota.</p>
+                            <p class="text-xs text-slate-500">1 sesi tes mencakup seluruh soal dari kategori terpilih.</p>
                         </div>
                     </div>
                 </div>
@@ -50,7 +50,7 @@
                 {{-- Pilih kategori --}}
                 <div class="card p-6">
                     <h2 class="font-semibold text-navy-900">Pilih Kategori</h2>
-                    <p class="mt-1 text-sm text-slate-500">Kosongkan pilihan untuk mengambil soal dari semua kategori.</p>
+                    <p class="mt-1 text-sm text-slate-500">Kosongkan pilihan untuk mengerjakan paket soal dari semua kategori.</p>
 
                     <div class="mt-4 space-y-4">
                         @foreach($categories as $category)
@@ -70,19 +70,6 @@
                             </div>
                         @endforeach
                     </div>
-                </div>
-
-                {{-- Atur jumlah soal --}}
-                <div class="card p-6">
-                    <h2 class="font-semibold text-navy-900">Jumlah Soal</h2>
-                    <p class="mt-1 text-sm text-slate-500">Tentukan banyak soal yang ingin dikerjakan (5–110).</p>
-
-                    <div class="mt-4 flex items-center gap-4">
-                        <input type="range" min="5" max="110" step="5" x-model.number="count"
-                               class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-brand-600">
-                        <span class="w-16 shrink-0 text-center text-lg font-bold text-navy-900" x-text="count"></span>
-                    </div>
-                    <input type="hidden" name="question_count" :value="count">
                 </div>
 
                 {{-- Info durasi --}}

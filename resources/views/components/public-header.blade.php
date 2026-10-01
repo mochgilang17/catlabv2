@@ -6,7 +6,7 @@
         </a>
 
         <nav class="hidden items-center gap-8 md:flex">
-            <a href="{{ route('home') }}#fitur" class="text-sm font-medium text-slate-600 hover:text-navy-900">Fitur</a>
+            <a href="{{ route('home') }}#leaderboard" class="text-sm font-medium text-slate-600 hover:text-navy-900">Leaderboard</a>
             <a href="{{ route('home') }}#kategori" class="text-sm font-medium text-slate-600 hover:text-navy-900">Kategori Soal</a>
             <a href="{{ route('home') }}#paket" class="text-sm font-medium text-slate-600 hover:text-navy-900">Paket</a>
             <a href="{{ route('about') }}" class="text-sm font-medium text-slate-600 hover:text-navy-900">Tentang Kami</a>
@@ -15,13 +15,13 @@
         <div class="hidden items-center gap-3 md:flex">
             @auth
                 @if($user->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}" class="btn-primary btn-sm">Dashboard Admin</a>
+                    <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center px-5 py-2 rounded-full text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-all">Dashboard Admin</a>
                 @else
-                    <a href="{{ route('user.dashboard') }}" class="btn-primary btn-sm">Dashboard</a>
+                    <a href="{{ route('user.dashboard') }}" class="inline-flex items-center px-5 py-2 rounded-full text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-all">Dashboard</a>
                 @endif
             @else
-                <a href="{{ route('login') }}" class="btn-ghost btn-sm">Masuk</a>
-                <a href="{{ route('register') }}" class="btn-brand btn-sm">Daftar Gratis</a>
+                <a href="{{ route('login') }}" class="inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold text-slate-700 hover:text-slate-900 transition-all">Masuk</a>
+                <a href="{{ route('register') }}" class="inline-flex items-center px-5 py-2 rounded-full text-xs font-semibold text-white bg-sky-500 hover:bg-sky-600 shadow-sm shadow-sky-200 transition-all">Daftar Gratis</a>
             @endauth
         </div>
 
@@ -33,9 +33,10 @@
     {{-- Mobile menu --}}
     <div x-show="open" x-transition class="border-t border-slate-200 bg-white md:hidden">
         <div class="space-y-1 px-4 py-4">
-            <a href="{{ route('home') }}#fitur" class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Fitur</a>
+            <a href="{{ route('home') }}#leaderboard" class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Leaderboard</a>
             <a href="{{ route('home') }}#kategori" class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Kategori Soal</a>
             <a href="{{ route('home') }}#paket" class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Paket</a>
+            <a href="{{ route('about') }}" class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Tentang Kami</a>
             <div class="flex gap-3 pt-3">
                 @auth
                     <a href="{{ $user->isAdmin() ? route('admin.dashboard') : route('user.dashboard') }}" class="btn-primary flex-1">Dashboard</a>

@@ -65,6 +65,8 @@ Route::middleware(['auth', 'admin'])
         Route::post('categories/{category}/toggle', [Admin\CategoryController::class, 'toggle'])->name('categories.toggle');
 
         // Soal
+        Route::get('questions/export/template', [Admin\QuestionController::class, 'exportTemplate'])->name('questions.export-template');
+        Route::post('questions/import', [Admin\QuestionController::class, 'import'])->name('questions.import');
         Route::resource('questions', Admin\QuestionController::class)->except('show');
         Route::post('questions/{question}/toggle', [Admin\QuestionController::class, 'toggle'])->name('questions.toggle');
 
@@ -90,7 +92,7 @@ Route::middleware(['auth', 'admin'])
         // Pengaturan
         Route::get('settings', [Admin\SettingsController::class, 'index'])->name('settings.index');
         Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
-        Route::post('settings/{key}/remove', [Admin\SettingsController::class, 'removeImage'])->name('settings.remove-image');
+        Route::match(['post', 'put', 'delete'], 'settings/{key}/remove', [Admin\SettingsController::class, 'removeImage'])->name('settings.remove-image');
     });
 
 require __DIR__.'/auth.php';

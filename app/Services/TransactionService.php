@@ -62,11 +62,7 @@ class TransactionService
             // Lock user row sebelum menambah kuota
             $user = User::whereKey($trx->user_id)->lockForUpdate()->firstOrFail();
 
-            $expiresAt = $package->valid_days > 0
-                ? now()->addDays($package->valid_days)
-                : null;
-
-            // Catat paket user + kuota
+            // Catat paket user + kuota (tanpa batasan hari)
             UserPackage::create([
                 'user_id' => $user->id,
                 'package_id' => $package->id,
@@ -74,7 +70,7 @@ class TransactionService
                 'quota' => $package->quota,
                 'quota_used' => 0,
                 'starts_at' => now(),
-                'expires_at' => $expiresAt,
+                'expires_at' => null,
                 'is_active' => true,
             ]);
 

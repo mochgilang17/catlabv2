@@ -5,8 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? config('catlab.name') }} — {{ config('catlab.tagline') }}</title>
-    <meta name="description" content="{{ config('catlab.description') }}">
+    <title>{{ $title ?? setting('site_name', config('catlab.name')) }} — {{ setting('site_tagline', config('catlab.tagline')) }}</title>
+    <meta name="description" content="{{ setting('site_description', config('catlab.description')) }}">
 
     @php($logoPath = setting('site_logo'))
     @if($logoPath)

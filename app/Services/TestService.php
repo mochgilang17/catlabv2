@@ -121,9 +121,9 @@ class TestService
     }
 
     /**
-     * Ambil soal random. Jika paket membatasi kategori, filter sesuai paket.
+     * Ambil semua soal dari kategori yang tersedia & diizinkan.
      */
-    protected function pickQuestions(User $user, array $categoryIds, int $count, ?UserPackage $userPackage)
+    protected function pickQuestions(User $user, array $categoryIds, ?int $count, ?UserPackage $userPackage)
     {
         $allowedByPackage = $userPackage?->package?->accessibleCategoryIds();
 
@@ -141,7 +141,12 @@ class TestService
             $query->whereIn('category_id', $allowedByPackage);
         }
 
-        return $query->inRandomOrder()->limit($count)->get();
+        // Ambil semua soal secara acak (jika count diberikan atau null, tetap acak)
+        if ($count) {
+            return $query->inRandomOrder()->limit($count)->get();
+        }
+
+        return $query->inRandomOrder()->get();
     }
 
     /**
@@ -238,7 +243,8 @@ class TestService
                         $isCorrect = $correctOption && $selected
                             && $selected->id === $correctOption->id;
 
-                        $points = $isCorrect ? 5.0 : 0.0;
+                        // Pilihan Ganda: Benar +5, Salah -1, Kosong 0
+                        $points = $isCorrect ? 5.0 : -1.0;
                         $answer->update([
                             'score' => $points,
                             'is_correct' => (bool) $isCorrect,

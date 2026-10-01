@@ -2,9 +2,13 @@
 
 @php
     $selectedCategories = old('category_ids', $package->category_ids ?? []);
+    $initialFeatures = old('features', $package->features ?? ['Akses seluruh materi & soal', 'Pembahasan lengkap & sistematis']);
+    if (empty($initialFeatures)) {
+        $initialFeatures = [''];
+    }
 @endphp
 
-<form method="POST" action="{{ $action }}" class="space-y-6">
+<form method="POST" action="{{ $action }}" class="space-y-6" x-data="{ features: @js($initialFeatures) }">
     @csrf
     @if($method !== 'POST')
         @method($method)
@@ -15,35 +19,54 @@
             <div>
                 <label for="name" class="form-label">Nama Paket <span class="text-red-500">*</span></label>
                 <input id="name" type="text" name="name" value="{{ old('name', $package->name ?? '') }}"
-                       class="form-input" required placeholder="Contoh: Paket Starter">
+                       class="form-input" required placeholder="Contoh: Paket Premium CPNS">
                 @error('name') <p class="form-error">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="description" class="form-label">Deskripsi</label>
-                <textarea id="description" name="description" rows="3" class="form-textarea"
+                <label for="description" class="form-label">Deskripsi Singkat</label>
+                <textarea id="description" name="description" rows="2" class="form-textarea"
                           placeholder="Deskripsi paket (opsional)">{{ old('description', $package->description ?? '') }}</textarea>
                 @error('description') <p class="form-error">{{ $message }}</p> @enderror
             </div>
 
-            <div class="grid gap-5 sm:grid-cols-3">
+            <div class="grid gap-5 sm:grid-cols-2">
                 <div>
-                    <label for="price" class="form-label">Harga (Rp) <span class="text-red-500">*</span></label>
+                    <label for="price" class="form-label">Harga Paket (Rp) <span class="text-red-500">*</span></label>
                     <input id="price" type="number" name="price" min="0" step="100"
                            value="{{ old('price', $package->price ?? '') }}" class="form-input" required>
                     @error('price') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="quota" class="form-label">Kuota Tes <span class="text-red-500">*</span></label>
+                    <label for="quota" class="form-label">Jumlah Kuota Tes <span class="text-red-500">*</span></label>
                     <input id="quota" type="number" name="quota" min="1"
                            value="{{ old('quota', $package->quota ?? '') }}" class="form-input" required>
                     @error('quota') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
-                <div>
-                    <label for="valid_days" class="form-label">Masa Berlaku (hari) <span class="text-red-500">*</span></label>
-                    <input id="valid_days" type="number" name="valid_days" min="1"
-                           value="{{ old('valid_days', $package->valid_days ?? 30) }}" class="form-input" required>
-                    @error('valid_days') <p class="form-error">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Input Benefit / Fasilitas Custom --}}
+            <div class="border-t border-slate-100 pt-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label class="form-label font-bold text-navy-900">Daftar Benefit / Fasilitas Paket</label>
+                        <p class="text-xs text-slate-400">Tambahkan poin keunggulan yang didapatkan pembeli.</p>
+                    </div>
+                    <button type="button" class="btn-secondary btn-sm" @click="features.push('')">
+                        + Tambah Benefit
+                    </button>
+                </div>
+
+                <div class="mt-4 space-y-3">
+                    <template x-for="(feat, index) in features" :key="index">
+                        <div class="flex items-center gap-2">
+                            <input type="text" :name="`features[${index}]`" x-model="features[index]"
+                                   class="form-input text-sm" placeholder="Contoh: Akses Soal TWK, TIU, TKP Lengkap">
+                            <button type="button" @click="features.splice(index, 1)" class="p-2 text-slate-400 hover:text-red-600" x-show="features.length > 1">
+                                <x-icon name="trash" class="h-4 w-4" />
+                            </button>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>
@@ -51,7 +74,7 @@
         <div class="space-y-6">
             <div class="card p-6 space-y-5">
                 <div>
-                    <label class="form-label">Kategori yang Dapat Diakses</label>
+                    <label class="form-label">Kategori Soal Terakses</label>
                     <p class="mb-3 text-xs text-slate-400">Kosongkan untuk memberikan akses ke semua kategori.</p>
                     <div class="space-y-2">
                         @foreach($categories as $cat)

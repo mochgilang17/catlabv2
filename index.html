@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio - Product Designer</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sky: {
+                            50: '#f0f9ff', // Very light sky blue
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-sky-50 text-slate-800 font-sans antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="w-full bg-white/70 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#home" class="text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-1">
+                Jonathan<span class="text-sky-500 text-3xl leading-none">.</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                <a href="#home" class="text-sky-500 hover:text-slate-900 transition-colors">Home</a>
+                <a href="#about" class="hover:text-slate-900 transition-colors">About</a>
+                <a href="#services" class="hover:text-slate-900 transition-colors">Service</a>
+                <a href="#portfolio" class="hover:text-slate-900 transition-colors">Portfolio</a>
+                <a href="#contact" class="hover:text-slate-900 transition-colors">Contact</a>
+            </nav>
+
+            <!-- Contact Button -->
+            <div class="hidden md:flex items-center">
+                <a href="#contact" class="inline-flex items-center justify-center px-6 py-2.5 rounded-full text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-all duration-200 shadow-md">
+                    Contact
+                </a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button type="button" class="md:hidden p-2 text-slate-600 hover:text-slate-900">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative overflow-hidden pt-8 lg:pt-12 bg-gradient-to-br from-sky-50 to-white min-h-screen">
+
+        <!-- Floating Hero Container -->
+        <section id="home" class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 lg:py-24 relative z-10">
+            <div class="bg-white/70 backdrop-blur-xl rounded-3xl p-8 md:p-12 lg:p-16 shadow-2xl shadow-sky-100/50 border border-white/80">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center text-center lg:text-left">
+                    
+                    <!-- Left Column: Copywriting & CTA -->
+                    <div class="flex flex-col items-center lg:items-start max-w-2xl mx-auto lg:mx-0">
+                        <span class="inline-block text-xs uppercase font-bold tracking-widest text-sky-600 mb-4 px-3 py-1 rounded-full bg-sky-50/50">
+                            Hello Creatives
+                        </span>
+                        
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-[1.15] tracking-tight">
+                            I'm Jonathan <br class="hidden sm:inline" />
+                            Product <span class="relative inline-block text-slate-900">
+                                Designer
+                                <!-- Decorative Curved Underline -->
+                                <svg class="absolute -bottom-2 lg:-bottom-3 left-0 w-full h-3 text-sky-400" viewBox="0 0 200 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M2 8.5C50 2 150 2 198 8.5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                        </h1>
+
+                        <p class="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                            I create intuitive digital experiences, design systems, and delightful digital products that bridge user needs and strategic business goals.
+                        </p>
+
+                        <!-- CTAs -->
+                        <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                            <a href="#" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 transition-all duration-200 shadow-lg shadow-sky-200 hover:-translate-y-0.5">
+                                Download resume
+                                <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i>
+                            </a>
+                            <a href="#portfolio" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all duration-200 hover:-translate-y-0.5">
+                                Learn more
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Profile Image with Backdrops -->
+                    <div class="relative flex justify-center lg:justify-end">
+                        <div class="relative w-72 h-72 sm:w-96 sm:h-96">
+                            <!-- Decorative Curved Underline -->
+                            <div class="absolute inset-0 bg-sky-400 rounded-t-full rounded-b-[140px] transform rotate-3 scale-95 opacity-80 filter blur-sm"></div>
+                            <div class="absolute inset-0 bg-gradient-to-tr from-sky-500 to-sky-300 rounded-t-full rounded-b-[140px] overflow-hidden shadow-2xl shadow-sky-200/60 border-4 border-white/60">
+                                <!-- High Quality Portrait Mockup -->
+                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80" 
+                                     alt="Jonathan Product Designer" 
+                                     class="w-full h-full object-cover object-top pt-4">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Stats Bar -->
+            <div class="mt-12 lg:mt-16 max-w-5xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 border border-slate-100/80 backdrop-blur-lg">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+                    
+                    <div class="flex flex-col items-center text-center pt-4 md:pt-0">
+                        <span class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">450<span class="text-sky-400">+</span></span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-400 mt-1">Project done</span>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center pt-4 md:pt-0">
+                        <span class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">35<span class="text-sky-400">k</span></span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-400 mt-1">Happy users</span>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center pt-4 md:pt-0">
+                        <span class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">9<span class="text-sky-400">+</span></span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-400 mt-1">Get Awards</span>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center pt-4 md:pt-0">
+                        <span class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">6<span class="text-sky-400">k</span></span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-400 mt-1">Cup of coffee</span>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Client Logos Section -->
+        <section id="about" class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16">
+            <div class="text-center max-w-2xl mx-auto">
+                <h2 class="text-xl font-bold text-slate-700">
+                    Trusted by leading startups and agencies
+                </h2>
+                <div class="mt-8 flex flex-wrap justify-center items-center gap-x-8 gap-y-6 md:gap-x-12">
+                    <img class="h-8 w-auto opacity-70 grayscale hover:grayscale-0 hover:opacity-100 transition-all" src="https://cdn.iconscout.com/icon/free/png-512/google-1772223-1507807.png" alt="Google" />
+                    <img class="h-8 w-auto opacity-70 grayscale hover:grayscale-0 hover:opacity-100 transition-all" src="https://cdn.iconscout.com/icon/free/png-512/microsoft-24-283038.png" alt="Microsoft" />
+                    <img class="h-8 w-auto opacity-70 grayscale hover:grayscale-0 hover:opacity-100 transition-all" src="https://cdn.iconscout.com/icon/free/png-512/amazon-1869025-1574044.png" alt="Amazon" />
+                    <img class="h-8 w-auto opacity-70 grayscale hover:grayscale-0 hover:opacity-100 transition-all" src="https://cdn.iconscout.com/icon/free/png-512/slack-2259160-1891157.png" alt="Slack" />
+                    <img class="h-8 w-auto opacity-70 grayscale hover:grayscale-0 hover:opacity-100 transition-all" src="https://cdn.iconscout.com/icon/free/png-512/spotify-28-283060.png" alt="Spotify" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Section -->
+        <section id="portfolio" class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16">
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    My portfolio and works
+                </h2>
+                <p class="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Explore selected design projects across mobile apps, SaaS dashboards, and full-scale design systems.
+                </p>
+            </div>
+
+            <!-- Portfolio Showcase Cards Grid -->
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Card 1 -->
+                <div class="group bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-md shadow-slate-100 hover:shadow-xl transition-all duration-300">
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80" 
+                             alt="Fintech Banking App" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-slate-800">
+                            Mobile App
+                        </span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-sky-500 transition-colors">
+                            Fintech Banking Experience
+                        </h3>
+                        <p class="mt-2 text-sm text-slate-500 line-clamp-2">
+                            A minimal personal wealth tracker & banking experience designed for seamless international transfers.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="group bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-md shadow-slate-100 hover:shadow-xl transition-all duration-300">
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" 
+                             alt="Analytics SaaS Platform" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-slate-800">
+                            Dashboard
+                        </span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-sky-500 transition-colors">
+                            Cloud Analytics & Metrics Dashboard
+                        </h3>
+                        <p class="mt-2 text-sm text-slate-500 line-clamp-2">
+                            End-to-end telemetry and user behavior analytics dashboard with granular role-based permissions.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="group bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-md shadow-slate-100 hover:shadow-xl transition-all duration-300">
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
+                        <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80" 
+                             alt="E-Commerce Redesign" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-slate-800">
+                            Web Design
+                        </span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-sky-500 transition-colors">
+                            Luxury Lifestyle Marketplace
+                        </h3>
+                        <p class="mt-2 text-sm text-slate-500 line-clamp-2">
+                            A high-conversion e-commerce storefront focusing on micro-interactions and frictionless checkout.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 text-center text-sm text-slate-400">
+            &copy; 2024 Jonathan. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

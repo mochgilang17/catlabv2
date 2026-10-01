@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Masuk' }} — {{ config('catlab.name') }}</title>
+    <title>{{ $title ?? 'Masuk' }} — {{ setting('site_name', config('catlab.name')) }}</title>
 
     @php($logoPath = setting('site_logo'))
     @if($logoPath)
@@ -28,9 +28,9 @@
 
             <div class="max-w-md">
                 <h2 class="text-3xl font-bold leading-tight text-white">
-                    {{ config('catlab.tagline') }}
+                    {{ setting('site_tagline', config('catlab.tagline')) }}
                 </h2>
-                <p class="mt-4 text-navy-200">{{ config('catlab.description') }}</p>
+                <p class="mt-4 text-navy-200">{{ setting('site_description', config('catlab.description')) }}</p>
 
                 <ul class="mt-8 space-y-4">
                     @foreach([
@@ -49,7 +49,7 @@
                 </ul>
             </div>
 
-            <p class="text-xs text-navy-400">&copy; {{ date('Y') }} {{ config('catlab.name') }}. Semua hak dilindungi.</p>
+            <p class="text-xs text-navy-400">&copy; {{ date('Y') }} {{ setting('site_name', config('catlab.name')) }}. Semua hak dilindungi.</p>
         </div>
 
         {{-- Panel kanan (form) --}}

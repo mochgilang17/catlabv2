@@ -2,14 +2,31 @@
     <div class="space-y-6">
         <x-page-header title="Bank Soal" subtitle="Kelola seluruh soal ujian.">
             <x-slot:actions>
-                <a href="{{ route('admin.questions.create') }}" class="btn-brand">
-                    <x-icon name="plus" class="h-4 w-4" /> Tambah Soal
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('admin.questions.export-template') }}" class="btn-secondary btn-sm">
+                        <x-icon name="document" class="h-4 w-4" /> Download Template CSV
+                    </a>
+                    
+                    <form action="{{ route('admin.questions.import') }}" method="POST" enctype="multipart/form-data" class="inline-flex">
+                        @csrf
+                        <input type="file" name="csv_file" id="csv_file" class="hidden" accept=".csv,.txt" onchange="this.form.submit()">
+                        <label for="csv_file" class="btn-secondary btn-sm cursor-pointer">
+                            <x-icon name="play" class="h-4 w-4 rotate-90" /> Import CSV
+                        </label>
+                    </form>
+
+                    <a href="{{ route('admin.questions.create') }}" class="btn-brand btn-sm">
+                        <x-icon name="plus" class="h-4 w-4" /> Tambah Soal
+                    </a>
+                </div>
             </x-slot:actions>
         </x-page-header>
 
         @if(session('success'))
             <x-alert type="success" dismissible>{{ session('success') }}</x-alert>
+        @endif
+        @if(session('error'))
+            <x-alert type="error" dismissible>{{ session('error') }}</x-alert>
         @endif
 
         {{-- Filter --}}

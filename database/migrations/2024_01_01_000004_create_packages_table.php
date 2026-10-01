@@ -15,7 +15,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 12, 2)->default(0);
             $table->unsignedInteger('quota'); // jumlah kuota tes yang didapat
-            $table->unsignedInteger('valid_days')->default(30); // masa berlaku (hari)
+            $table->json('features')->nullable(); // daftar benefit/fasilitas custom paket
             // Kategori yang bisa diakses; null = semua kategori
             $table->json('category_ids')->nullable();
             $table->boolean('is_active')->default(true);
