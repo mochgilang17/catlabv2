@@ -67,6 +67,8 @@ Route::middleware(['auth', 'admin'])
         // Soal
         Route::get('questions/export/template', [Admin\QuestionController::class, 'exportTemplate'])->name('questions.export-template');
         Route::post('questions/import', [Admin\QuestionController::class, 'import'])->name('questions.import');
+        Route::post('questions/import/confirm', [Admin\QuestionController::class, 'confirmImport'])->name('questions.import.confirm');
+        Route::post('questions/bulk-destroy', [Admin\QuestionController::class, 'bulkDestroy'])->name('questions.bulk-destroy');
         Route::resource('questions', Admin\QuestionController::class)->except('show');
         Route::post('questions/{question}/toggle', [Admin\QuestionController::class, 'toggle'])->name('questions.toggle');
 

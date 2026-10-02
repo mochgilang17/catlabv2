@@ -7,12 +7,15 @@
                         <x-icon name="document" class="h-4 w-4" /> Download Template CSV
                     </a>
                     
-                    <form action="{{ route('admin.questions.import') }}" method="POST" enctype="multipart/form-data" class="inline-flex">
+                    <form action="{{ route('admin.questions.import') }}" method="POST" enctype="multipart/form-data" class="inline-flex items-center gap-2">
                         @csrf
-                        <input type="file" name="csv_file" id="csv_file" class="hidden" accept=".csv,.txt" onchange="this.form.submit()">
+                        <input type="file" name="csv_file" id="csv_file" class="hidden" accept=".csv,.txt" onchange="this.form.closest('form').querySelector('button[type=submit]').disabled = !this.files.length">
                         <label for="csv_file" class="btn-secondary btn-sm cursor-pointer">
                             <x-icon name="play" class="h-4 w-4 rotate-90" /> Import CSV
                         </label>
+                        <button type="submit" class="btn-primary btn-sm" disabled>
+                            Preview
+                        </button>
                     </form>
 
                     <a href="{{ route('admin.questions.create') }}" class="btn-brand btn-sm">
@@ -29,33 +32,64 @@
             <x-alert type="error" dismissible>{{ session('error') }}</x-alert>
         @endif
 
-        {{-- Filter --}}
-        <form method="GET" class="card flex flex-wrap items-end gap-3 p-4">
-            <div class="min-w-[200px] flex-1">
-                <label class="form-label">Cari Soal</label>
-                <input type="text" name="q" value="{{ request('q') }}" class="form-input" placeholder="Kata kunci pertanyaan...">
+        {{-- Filter multi-select --}}
+        <form method="GET" class="card p-4">
+            <div class="grid gap-4 lg:grid-cols-4">
+                <div class="lg:col-span-1">
+                    <label class="form-label">Cari Soal</label>
+                    <input type="text" name="q" value="{{ $filters['q'] }}" class="form-input" placeholder="Kata kunci pertanyaan...">
+                </div>
+                <div>
+                    <span class="form-label">Kategori Utama</span>
+                    <div class="space-y-1 rounded-lg border border-slate-200 p-3">
+                        @foreach($categories as $cat)
+                            <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                                <input type="checkbox" name="categories[]" value="{{ $cat->id }}" @checked(in_array($cat->id, $filters['categories'])) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                                {{ $cat->name }}
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+                <div>
+                    <span class="form-label">Subkategori</span>
+                    <div class="max-h-36 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-3">
+                        @foreach($subcategories as $sub)
+                            <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                                <input type="checkbox" name="subcategories[]" value="{{ $sub->id }}" @checked(in_array($sub->id, $filters['subcategories'])) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                                {{ $sub->name }}
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+                <div>
+                    <span class="form-label">Tipe & Status</span>
+                    <div class="space-y-1 rounded-lg border border-slate-200 p-3">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" name="schemas[]" value="correct" @checked(in_array('correct', $filters['schemas'])) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            Pilihan ganda
+                        </label>
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" name="schemas[]" value="weighted" @checked(in_array('weighted', $filters['schemas'])) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            Berbobot
+                        </label>
+                        <hr class="my-2 border-slate-100">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" name="statuses[]" value="active" @checked(in_array('active', $filters['statuses'])) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            Aktif
+                        </label>
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" name="statuses[]" value="inactive" @checked(in_array('inactive', $filters['statuses'])) class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            Nonaktif
+                        </label>
+                    </div>
+                </div>
             </div>
-            <div>
-                <label class="form-label">Kategori</label>
-                <select name="category_id" class="form-select">
-                    <option value="">Semua</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ (string) request('category_id') === (string) $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                    @endforeach
-                </select>
+            <div class="mt-4 flex flex-wrap gap-2">
+                <button type="submit" class="btn-primary">Terapkan Filter</button>
+                @if($filters['q'] || $filters['categories'] || $filters['subcategories'] || $filters['schemas'] || $filters['statuses'])
+                    <a href="{{ route('admin.questions.index') }}" class="btn-ghost">Reset</a>
+                @endif
             </div>
-            <div>
-                <label class="form-label">Status</label>
-                <select name="status" class="form-select">
-                    <option value="">Semua</option>
-                    <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
-                    <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
-                </select>
-            </div>
-            <button type="submit" class="btn-primary">Filter</button>
-            @if(request()->hasAny(['q', 'category_id', 'status']))
-                <a href="{{ route('admin.questions.index') }}" class="btn-ghost">Reset</a>
-            @endif
         </form>
 
         @if($questions->isEmpty())
@@ -63,12 +97,24 @@
                 <a href="{{ route('admin.questions.create') }}" class="btn-brand">Tambah Soal</a>
             </x-empty-state>
         @else
-            <div class="card">
-                <div class="table-wrap">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Pertanyaan</th>
+            <form method="POST" action="{{ route('admin.questions.bulk-destroy') }}" x-data="{ selected: [], all: false }" onsubmit="return confirm('Hapus soal yang dipilih?')">
+                @csrf
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-100 bg-red-50 px-4 py-3">
+                    <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-red-800">
+                        <input type="checkbox" x-model="all" @change="selected = all ? [{{ $questions->pluck('id')->implode(',') }}] : []" class="rounded border-red-300 text-red-600 focus:ring-red-500">
+                        Pilih semua di halaman ini
+                    </label>
+                    <button type="submit" class="btn-danger btn-sm" :disabled="selected.length === 0">
+                        <x-icon name="trash" class="h-4 w-4" /> Hapus yang dipilih (<span x-text="selected.length">0</span>)
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w-10">Pilih</th>
+                                    <th>Pertanyaan</th>
                                 <th>Kategori</th>
                                 <th>Skema</th>
                                 <th>Opsi</th>
@@ -79,6 +125,11 @@
                         <tbody>
                             @foreach($questions as $question)
                                 <tr>
+                                    <td>
+                                        <input type="checkbox" name="question_ids[]" value="{{ $question->id }}"
+                                               x-model.number="selected"
+                                               class="rounded border-slate-300 text-red-600 focus:ring-red-500">
+                                    </td>
                                     <td class="max-w-md">
                                         <p class="line-clamp-2 text-navy-900">{{ $question->question_text }}</p>
                                     </td>
@@ -113,6 +164,7 @@
                     </table>
                 </div>
             </div>
+            </form>
 
             <div>{{ $questions->links() }}</div>
         @endif

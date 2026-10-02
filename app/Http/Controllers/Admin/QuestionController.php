@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\QuestionRequest;
 use App\Models\Category;
 use App\Models\Question;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class QuestionController extends Controller
@@ -79,7 +82,10 @@ class QuestionController extends Controller
         ]);
     }
 
-    public function import(Request $request): RedirectResponse
+    /**
+     * Tahap 1: unggah CSV, parsing, tampilkan preview (belum menyimpan apa pun).
+     */
+    public function import(Request $request): View|RedirectResponse
     {
         $request->validate([
             'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:5120'],
@@ -88,107 +94,264 @@ class QuestionController extends Controller
         $file = fopen($request->file('csv_file')->getPathname(), 'r');
         $header = fgetcsv($file);
 
-        if (!$header || count($header) < 11) {
+        if (! $header || count($header) < 11) {
             fclose($file);
+
             return back()->with('error', 'Format header CSV tidak valid. Gunakan template yang disediakan.');
+        }
+
+        $rows = [];
+        $line = 1;
+
+        while (($row = fgetcsv($file)) !== false) {
+            $line++;
+
+            if (empty(trim($row[0] ?? ''))) {
+                continue;
+            }
+
+            $rows[] = $this->parseRow($row, $line);
+        }
+
+        fclose($file);
+
+        if (empty($rows)) {
+            return back()->with('error', 'File CSV tidak berisi data soal.');
+        }
+
+        // Simpan sementara (15 menit) sampai admin menekan tombol konfirmasi.
+        $token = (string) Str::uuid();
+        Cache::put('question_import:'.$token, $rows, now()->addMinutes(15));
+
+        return view('admin.questions.import-preview', [
+            'rows' => $rows,
+            'token' => $token,
+            'originalName' => $request->file('csv_file')->getClientOriginalName(),
+        ]);
+    }
+
+    /**
+     * Tahap 2: simpan hasil import yang sudah dikonfirmasi admin.
+     */
+    public function confirmImport(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+        ]);
+
+        $rows = Cache::pull('question_import:'.$validated['token']);
+
+        if (empty($rows)) {
+            return redirect()->route('admin.questions.index')
+                ->with('error', 'Sesi import sudah kedaluwarsa. Silakan unggah ulang file CSV.');
         }
 
         $imported = 0;
 
-        DB::transaction(function () use ($file, &$imported) {
-            while (($row = fgetcsv($file)) !== false) {
-                if (empty(trim($row[0] ?? ''))) {
-                    continue;
-                }
-
-                $questionText = trim($row[0]);
-                $explanation = trim($row[1] ?? '');
-                $categoryName = trim($row[2] ?? '');
-                $subcategoryName = trim($row[3] ?? '');
-                $scoringType = strtolower(trim($row[4] ?? 'correct')) === 'weighted' ? 'weighted' : 'correct';
-
-                // Cari atau buat kategori utama
-                $category = Category::firstOrCreate(
-                    ['name' => $categoryName, 'parent_id' => null],
-                    ['scoring_type' => $scoringType, 'is_active' => true]
-                );
-
-                // Cari atau buat subkategori
-                $subcategory = null;
-                if (!empty($subcategoryName)) {
-                    $subcategory = Category::firstOrCreate(
-                        ['name' => $subcategoryName, 'parent_id' => $category->id],
-                        ['scoring_type' => $scoringType, 'is_active' => true]
-                    );
-                }
-
-                $question = Question::create([
-                    'category_id' => $category->id,
-                    'subcategory_id' => $subcategory?->id,
-                    'question_text' => $questionText,
-                    'explanation' => $explanation,
-                    'scoring_type' => $scoringType,
-                    'is_active' => true,
-                ]);
-
-                $correctLabel = strtoupper(trim($row[10] ?? ''));
-                $labels = ['A', 'B', 'C', 'D', 'E'];
-                $optionIndexes = [5, 6, 7, 8, 9];
-                $weightIndexes = [11, 12, 13, 14, 15];
-
-                foreach ($labels as $idx => $label) {
-                    $optText = trim($row[$optionIndexes[$idx]] ?? '');
-                    if (empty($optText)) {
-                        continue;
-                    }
-
-                    $weight = (int) ($row[$weightIndexes[$idx]] ?? 0);
-                    $isCorrect = ($scoringType === 'correct') ? ($correctLabel === $label) : ($weight >= 4);
-
-                    $question->options()->create([
-                        'label' => $label,
-                        'option_text' => $optText,
-                        'is_correct' => $isCorrect,
-                        'weight' => $weight,
-                        'order' => $idx,
-                    ]);
-                }
-
+        DB::transaction(function () use ($rows, &$imported) {
+            foreach ($rows as $row) {
+                $this->persistRow($row);
                 $imported++;
             }
         });
 
-        fclose($file);
-
         return redirect()->route('admin.questions.index')->with('success', "Berhasil mengimpor {$imported} soal.");
+    }
+
+    /**
+     * Ubah satu baris CSV menjadi struktur data tervalidasi untuk preview/simpan.
+     *
+     * @param  array<int,string>  $row
+     * @return array<string,mixed>
+     */
+    protected function parseRow(array $row, int $line): array
+    {
+        $questionText = trim($row[0] ?? '');
+        $explanation = trim($row[1] ?? '');
+        $categoryName = trim($row[2] ?? '');
+        $subcategoryName = trim($row[3] ?? '');
+        $scoringType = strtolower(trim($row[4] ?? 'correct')) === 'weighted' ? 'weighted' : 'correct';
+        $correctLabel = strtoupper(trim($row[10] ?? ''));
+
+        $labels = ['A', 'B', 'C', 'D', 'E'];
+        $optionIndexes = [5, 6, 7, 8, 9];
+        $weightIndexes = [11, 12, 13, 14, 15];
+
+        $options = [];
+        foreach ($labels as $idx => $label) {
+            $optText = trim($row[$optionIndexes[$idx]] ?? '');
+            if ($optText === '') {
+                continue;
+            }
+
+            $weight = (int) ($row[$weightIndexes[$idx]] ?? 0);
+            $isCorrect = ($scoringType === 'correct') ? ($correctLabel === $label) : ($weight >= 4);
+
+            $options[] = [
+                'label' => $label,
+                'option_text' => $optText,
+                'is_correct' => $isCorrect,
+                'weight' => $weight,
+            ];
+        }
+
+        return [
+            'line' => $line,
+            'question_text' => $questionText,
+            'explanation' => $explanation,
+            'category' => $categoryName,
+            'subcategory' => $subcategoryName,
+            'scoring_type' => $scoringType,
+            'options' => $options,
+            'error' => $this->validateRow($questionText, $categoryName, $scoringType, $options, $correctLabel),
+        ];
+    }
+
+    /**
+     * Validasi isi baris import. Mengembalikan pesan error atau null jika valid.
+     *
+     * @param  array<int,array<string,mixed>>  $options
+     */
+    protected function validateRow(string $questionText, string $categoryName, string $scoringType, array $options, string $correctLabel): ?string
+    {
+        if ($questionText === '') {
+            return 'Pertanyaan kosong.';
+        }
+
+        if ($categoryName === '') {
+            return 'Kategori utama kosong.';
+        }
+
+        if (count($options) < 2) {
+            return 'Minimal 2 opsi jawaban.';
+        }
+
+        if ($scoringType === 'correct') {
+            $labels = array_column($options, 'label');
+            if ($correctLabel === '' || ! in_array($correctLabel, $labels, true)) {
+                return 'Kunci jawaban (correct_answer) tidak sesuai opsi yang ada.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Simpan satu baris import ke database (membuat kategori bila belum ada).
+     *
+     * @param  array<string,mixed>  $row
+     */
+    protected function persistRow(array $row): void
+    {
+        $category = Category::firstOrCreate(
+            ['name' => $row['category'], 'parent_id' => null],
+            ['scoring_type' => $row['scoring_type'], 'is_active' => true]
+        );
+
+        $subcategory = null;
+        if (! empty($row['subcategory'])) {
+            $subcategory = Category::firstOrCreate(
+                ['name' => $row['subcategory'], 'parent_id' => $category->id],
+                ['scoring_type' => $row['scoring_type'], 'is_active' => true]
+            );
+        }
+
+        $question = Question::create([
+            'category_id' => $category->id,
+            'subcategory_id' => $subcategory?->id,
+            'question_text' => $row['question_text'],
+            'explanation' => $row['explanation'],
+            'scoring_type' => $row['scoring_type'],
+            'is_active' => true,
+        ]);
+
+        foreach ($row['options'] as $idx => $option) {
+            $question->options()->create([
+                'label' => $option['label'],
+                'option_text' => $option['option_text'],
+                'is_correct' => $option['is_correct'],
+                'weight' => $option['weight'],
+                'order' => $idx,
+            ]);
+        }
     }
 
     public function index(Request $request): View
     {
-        $query = Question::with(['category', 'subcategory'])
-            ->withCount('options');
+        // Filter multi-nilai: categories[], subcategories[], schemas[], statuses[].
+        $filters = [
+            'q' => $request->input('q'),
+            'categories' => array_filter((array) $request->input('categories', [])),
+            'subcategories' => array_filter((array) $request->input('subcategories', [])),
+            'schemas' => array_filter((array) $request->input('schemas', [])),
+            'statuses' => array_filter((array) $request->input('statuses', [])),
+        ];
 
-        if ($search = $request->input('q')) {
-            $query->where('question_text', 'like', "%{$search}%");
-        }
+        $questions = $this->filteredQuery($filters)
+            ->with(['category', 'subcategory'])
+            ->withCount('options')
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
 
-        if ($categoryId = $request->input('category_id')) {
-            $query->where('category_id', $categoryId);
-        }
-
-        if ($request->filled('status')) {
-            $query->where('is_active', $request->input('status') === 'active');
-        }
-
-        $questions = $query->latest()->paginate(15)->withQueryString();
         $categories = Category::parents()->orderBy('name')->get();
+        $subcategories = Category::whereNotNull('parent_id')->orderBy('name')->get(['id', 'name', 'parent_id']);
 
-        return view('admin.questions.index', compact('questions', 'categories'));
+        return view('admin.questions.index', compact('questions', 'categories', 'subcategories', 'filters'));
+    }
+
+    /**
+     * Query bank soal dengan dukungan filter multi-nilai.
+     *
+     * @param  array<string,mixed>  $filters
+     */
+    protected function filteredQuery(array $filters): Builder
+    {
+        $query = Question::query();
+
+        if (! empty($filters['q'])) {
+            $query->where('question_text', 'like', '%'.$filters['q'].'%');
+        }
+
+        if (! empty($filters['categories'])) {
+            $query->whereIn('category_id', $filters['categories']);
+        }
+
+        if (! empty($filters['subcategories'])) {
+            $query->whereIn('subcategory_id', $filters['subcategories']);
+        }
+
+        if (! empty($filters['schemas'])) {
+            $query->whereIn('scoring_type', $filters['schemas']);
+        }
+
+        if (! empty($filters['statuses'])) {
+            $statuses = array_map(fn ($s) => $s === 'active', $filters['statuses']);
+            $query->whereIn('is_active', $statuses);
+        }
+
+        return $query;
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'question_ids' => ['required', 'array', 'min:1'],
+            'question_ids.*' => ['integer', 'exists:questions,id'],
+        ], [
+            'question_ids.required' => 'Pilih minimal satu soal untuk dihapus.',
+        ]);
+
+        $deleted = Question::whereIn('id', $validated['question_ids'])->delete();
+
+        return redirect()->route('admin.questions.index')
+            ->with('success', "{$deleted} soal berhasil dihapus.");
     }
 
     public function create(): View
     {
         $categories = Category::parents()->with('children')->orderBy('order')->get();
+
         return view('admin.questions.create', compact('categories'));
     }
 

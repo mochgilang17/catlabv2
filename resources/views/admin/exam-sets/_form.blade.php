@@ -52,6 +52,8 @@
             $question->id => [
                 'text' => mb_strtolower($question->question_text),
                 'category' => $question->category?->name ?? 'Tanpa Kategori',
+                'subcategory' => $question->subcategory?->name ?? 'Tanpa Subkategori',
+                'scoring' => $question->isWeighted() ? 'weighted' : 'correct',
                 'meta' => array_values(array_filter([$question->subcategory?->name ?? null])),
                 'used' => ! empty($question->used_in_sets ?? []),
             ],
@@ -63,8 +65,10 @@
     <div class="card p-6"
          x-data="{
              filter: '',
-             category: 'all',
-             avail: 'all',
+             categories: [],
+             subcategories: [],
+             scorings: [],
+             avails: [],
              selectAllVisible: {{ count($selected) === $totalQuestions && $totalQuestions > 0 ? 'true' : 'false' }},
              selected: {{ Illuminate\Support\Js::from($selected) }},
              data: @js($questionData),
@@ -72,11 +76,34 @@
                  const q = this.filter.toLowerCase();
                  const row = this.data[id];
                  if (!row) return false;
-                 const byAvail = this.avail === 'all' || (this.avail === 'used') === row.used;
+                 const byAvail = this.avails.length === 0 || this.avails.includes(row.used ? 'used' : 'available');
                  if (!byAvail) return false;
-                 if (this.category !== 'all' && this.category !== row.category) return false;
+                 if (this.categories.length && !this.categories.includes(row.category)) return false;
+                 if (this.subcategories.length && !this.subcategories.includes(row.subcategory)) return false;
+                 if (this.scorings.length && !this.scorings.includes(row.scoring)) return false;
                  if (q === '') return true;
                  return row.text.includes(q) || row.meta.some(s => s.toLowerCase().includes(q));
+             },
+             subcategoryOptions() {
+                 const names = Object.values(this.data)
+                     .filter(row => this.categories.length === 0 || this.categories.includes(row.category))
+                     .map(row => row.subcategory);
+                 return [...new Set(names)].sort();
+             },
+             toggleValue(list, value) {
+                 const index = list.indexOf(value);
+                 if (index === -1) {
+                     list.push(value);
+                 } else {
+                     list.splice(index, 1);
+                 }
+             },
+             resetFilters() {
+                 this.filter = '';
+                 this.categories = [];
+                 this.subcategories = [];
+                 this.scorings = [];
+                 this.avails = [];
              },
              visibleIds() {
                  return Object.keys(this.data).filter(id => this.matchesById(Number(id)));
@@ -120,29 +147,61 @@
             </div>
         @else
             {{-- Filter --}}
-            <div class="mt-5 grid gap-3 sm:grid-cols-3">
-                <div class="sm:col-span-1">
+            <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <div class="lg:col-span-2">
                     <label for="filter-text" class="form-label">Cari Soal</label>
                     <input id="filter-text" type="search" x-model="filter" class="form-input" placeholder="Kata kunci soal...">
                 </div>
                 <div>
-                    <label for="filter-category" class="form-label">Kategori</label>
-                    <select id="filter-category" x-model="category" class="form-select">
-                        <option value="all">Semua kategori</option>
+                    <span class="form-label">Kategori Utama</span>
+                    <div class="space-y-2 rounded-lg border border-slate-200 p-3">
                         @foreach($categoryNames as $name)
-                            <option value="{{ $name }}">{{ $name }}</option>
+                            <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                                <input type="checkbox" value="{{ $name }}" @change="toggleValue(categories, '{{ addslashes($name) }}')" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                                {{ $name }}
+                            </label>
                         @endforeach
-                    </select>
+                    </div>
                 </div>
                 <div>
-                    <label for="filter-avail" class="form-label">Ketersediaan</label>
-                    <select id="filter-avail" x-model="avail" class="form-select">
-                        <option value="all">Semua soal</option>
-                        <option value="available">Belum dipakai paket lain ({{ $availableCount }})</option>
-                        <option value="used">Sudah dipakai paket lain ({{ $usedCount }})</option>
-                    </select>
+                    <span class="form-label">Subkategori</span>
+                    <div class="max-h-36 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-3">
+                        <template x-for="name in subcategoryOptions()" :key="name">
+                            <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                                <input type="checkbox" :value="name" @change="toggleValue(subcategories, name)" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                                <span x-text="name"></span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+                <div>
+                    <span class="form-label">Tipe Soal</span>
+                    <div class="space-y-2 rounded-lg border border-slate-200 p-3">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" value="correct" @change="toggleValue(scorings, 'correct')" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            Pilihan ganda
+                        </label>
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" value="weighted" @change="toggleValue(scorings, 'weighted')" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            Berbobot
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <span class="form-label">Ketersediaan</span>
+                    <div class="space-y-2 rounded-lg border border-slate-200 p-3">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" value="available" @change="toggleValue(avails, 'available')" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            Belum dipakai ({{ $availableCount }})
+                        </label>
+                        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" value="used" @change="toggleValue(avails, 'used')" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            Sudah dipakai ({{ $usedCount }})
+                        </label>
+                    </div>
                 </div>
             </div>
+            <button type="button" class="btn-ghost btn-sm mt-3" @click="resetFilters()">Reset semua filter</button>
 
             {{-- Kontrol pilih semua (mengikuti filter aktif) --}}
             <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
@@ -162,7 +221,7 @@
 
             <div class="mt-5 space-y-6">
                 @foreach($questions as $categoryName => $items)
-                    <div x-show="category === 'all' || category === {{ Illuminate\Support\Js::from($categoryName) }}">
+                    <div x-show="categories.length === 0 || categories.includes({{ Illuminate\Support\Js::from($categoryName) }})">
                         <div class="mb-3 flex items-center justify-between">
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ $categoryName }}</p>
                             <span class="badge-slate">{{ $items->count() }} soal</span>
