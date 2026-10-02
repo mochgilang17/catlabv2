@@ -47,7 +47,16 @@
 
     @php
         $categoryNames = $questions->keys()->all();
-        $availableCount = $questions->flatten()->filter(fn ($q) => empty($q->used_in_sets))->count();
+        $flatQuestions = $questions->flatten();
+        $questionData = $flatQuestions->mapWithKeys(fn ($question) => [
+            $question->id => [
+                'text' => mb_strtolower($question->question_text),
+                'category' => $question->category?->name ?? 'Tanpa Kategori',
+                'meta' => array_values(array_filter([$question->subcategory?->name ?? null])),
+                'used' => ! empty($question->used_in_sets ?? []),
+            ],
+        ])->all();
+        $availableCount = $flatQuestions->filter(fn ($q) => empty($q->used_in_sets))->count();
         $usedCount = $totalQuestions - $availableCount;
     @endphp
 
@@ -56,9 +65,43 @@
              filter: '',
              category: 'all',
              avail: 'all',
-             matches(text, subcats) {
+             selectAllVisible: {{ count($selected) === $totalQuestions && $totalQuestions > 0 ? 'true' : 'false' }},
+             selected: {{ Illuminate\Support\Js::from($selected) }},
+             data: @js($questionData),
+             matchesById(id) {
                  const q = this.filter.toLowerCase();
-                 return q === '' || text.toLowerCase().includes(q) || subcats.some(s => s.toLowerCase().includes(q));
+                 const row = this.data[id];
+                 if (!row) return false;
+                 const byAvail = this.avail === 'all' || (this.avail === 'used') === row.used;
+                 if (!byAvail) return false;
+                 if (this.category !== 'all' && this.category !== row.category) return false;
+                 if (q === '') return true;
+                 return row.text.includes(q) || row.meta.some(s => s.toLowerCase().includes(q));
+             },
+             visibleIds() {
+                 return Object.keys(this.data).filter(id => this.matchesById(Number(id)));
+             },
+             isVisible(id) {
+                 return this.matchesById(Number(id));
+             },
+             toggleAllVisible() {
+                 const ids = this.visibleIds();
+                 if (this.selectAllVisible) {
+                     this.selected = Array.from(new Set([...this.selected, ...ids.map(Number)]));
+                 } else {
+                     const remove = new Set(ids.map(Number));
+                     this.selected = this.selected.filter(id => !remove.has(id));
+                 }
+             },
+             selectByFilter() {
+                 this.selected = Array.from(new Set([...this.selected, ...this.visibleIds().map(Number)]));
+             },
+             deselectByFilter() {
+                 const remove = new Set(this.visibleIds().map(Number));
+                 this.selected = this.selected.filter(id => !remove.has(id));
+             },
+             isSelected(id) {
+                 return this.selected.includes(Number(id));
              }
          }">
         <div class="flex flex-wrap items-start justify-between gap-4">
@@ -66,7 +109,9 @@
                 <h2 class="font-semibold text-navy-900">Pilih Soal</h2>
                 <p class="mt-1 text-sm text-slate-500">Centang soal yang menjadi anggota paket. Urutan mengikuti urutan menampilkan.</p>
             </div>
-            <span class="badge-brand">{{ count($selected) }} dipilih dari {{ $totalQuestions }} soal</span>
+            <span class="badge-brand">
+                <span x-text="selected.length">{{ count($selected) }}</span> dipilih dari {{ $totalQuestions }} soal
+            </span>
         </div>
 
         @if($totalQuestions === 0)
@@ -99,6 +144,22 @@
                 </div>
             </div>
 
+            {{-- Kontrol pilih semua (mengikuti filter aktif) --}}
+            <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+                <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+                    <input type="checkbox" x-model="selectAllVisible" @change="toggleAllVisible()"
+                           class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    Pilih semua yang tampil
+                </label>
+                <div class="flex items-center gap-2">
+                    <button type="button" class="btn-secondary btn-sm" @click="selectByFilter()">Pilih hasil filter</button>
+                    <button type="button" class="btn-ghost btn-sm" @click="deselectByFilter()">Batal pilih hasil filter</button>
+                </div>
+                <span class="text-xs text-slate-500 sm:ml-auto">
+                    <span x-text="visibleIds().length">0</span> soal cocok dengan filter
+                </span>
+            </div>
+
             <div class="mt-5 space-y-6">
                 @foreach($questions as $categoryName => $items)
                     <div x-show="category === 'all' || category === {{ Illuminate\Support\Js::from($categoryName) }}">
@@ -113,11 +174,10 @@
                                     $hasOther = ! empty($usedIn);
                                 @endphp
                                 <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:bg-slate-50"
-                                       x-show="(avail === 'all' || (avail === 'used') === {{ $hasOther ? 'true' : 'false' }})
-                                               && matches({{ Illuminate\Support\Js::from(mb_substr($question->question_text, 0, 160)) }}, {{ Illuminate\Support\Js::from([$categoryName, $question->subcategory?->name ?? '']) }})">
+                                       x-show="isVisible({{ $question->id }})">
                                     <input type="checkbox" name="question_ids[]" value="{{ $question->id }}"
-                                           class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                                           @checked(in_array($question->id, $selected, true))>
+                                           x-model.number="selected"
+                                           class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm text-slate-700">{{ \Illuminate\Support\Str::limit($question->question_text, 140) }}</span>
                                         <span class="mt-1 flex flex-wrap items-center gap-2 text-xs">
