@@ -8,25 +8,37 @@
          })" x-init="init()" class="min-h-screen bg-slate-50">
 
         {{-- Header tes --}}
-        <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <header class="sticky top-0 z-30 text-white shadow-md" style="background: linear-gradient(135deg, #36506C 0%, #2a5298 100%);">
             <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
                 <div class="flex items-center gap-3">
-                    <x-brand-logo />
+                    @php
+                        $logoPath = setting('site_logo');
+                    @endphp
+                    @if($logoPath)
+                        <img src="{{ asset('storage/' . $logoPath) }}" alt="{{ setting('site_name') }}" class="h-10 w-auto rounded-lg bg-white/10 p-1">
+                    @else
+                        <x-brand-logo variant="light" :showText="false" />
+                        <span class="text-sm font-bold">{{ setting('site_name', config('catlab.name')) }}</span>
+                    @endif
                 </div>
 
                 <div class="flex items-center gap-4">
                     <div class="text-right">
-                        <p class="text-xs text-slate-400">Soal Terjawab</p>
-                        <p class="text-sm font-semibold text-navy-900">
+                        <p class="text-xs text-white/70">Soal Terjawab</p>
+                        <p class="text-sm font-semibold">
                             <span x-text="answeredCount">0</span> / {{ $testQuestions->count() }}
                         </p>
                     </div>
-                    <div class="flex items-center gap-2 rounded-lg border px-3 py-2"
-                         :class="remaining <= 300 ? 'border-red-300 bg-red-50 text-red-700' : 'border-slate-200 text-navy-900'">
+                    <div class="flex items-center gap-2 rounded-lg px-3 py-2"
+                         :class="remaining <= 300 ? 'bg-red-500 text-white' : 'bg-white/15 text-white'">
                         <x-icon name="clock" class="h-4 w-4" />
                         <span class="font-mono text-sm font-semibold tabular-nums" x-text="formattedTime">--:--</span>
                     </div>
-                    <button type="button" @click="$dispatch('open-finish')" class="btn-brand btn-sm">Selesai</button>
+                    <button type="button" @click="$dispatch('open-finish')"
+                            class="rounded-lg px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5"
+                            style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                        Selesai
+                    </button>
                 </div>
             </div>
         </header>
@@ -58,16 +70,16 @@
                                 @foreach($question->options as $option)
                                     <label class="flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors"
                                            :class="answers[{{ $testQuestion->id }}] === {{ $option->id }}
-                                                ? 'border-brand-500 bg-brand-50'
+                                                ? 'border-[#2a5298] bg-blue-50'
                                                 : 'border-slate-200 hover:bg-slate-50'">
                                         <input type="radio"
                                                name="q_{{ $testQuestion->id }}"
                                                value="{{ $option->id }}"
-                                               class="mt-0.5 border-slate-300 text-brand-600 focus:ring-brand-500"
+                                               class="mt-0.5 border-slate-300 text-[#1e3c72] focus:ring-[#2a5298]"
                                                @change="select({{ $testQuestion->id }}, {{ $option->id }})"
                                                {{ $savedOption == $option->id ? 'checked' : '' }}>
                                         <span class="flex-1">
-                                            <span class="font-semibold text-navy-900">{{ $option->label }}.</span>
+                                            <span class="font-semibold text-slate-900">{{ $option->label }}.</span>
                                             <span class="ml-1 text-slate-700">{{ $option->option_text }}</span>
                                         </span>
                                     </label>
@@ -82,12 +94,14 @@
                                 </button>
 
                                 <template x-if="current < total - 1">
-                                    <button type="button" class="btn-brand" @click="next()">
-                                        Berikutnya <x-icon name="arrow-right" class="h-4 w-4" />
+                                    <button type="button" class="rounded-lg px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5"
+                                            style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);" @click="next()">
+                                        Berikutnya <x-icon name="arrow-right" class="h-4 w-4 inline" />
                                     </button>
                                 </template>
                                 <template x-if="current === total - 1">
-                                    <button type="button" class="btn-brand" @click="$dispatch('open-finish')">
+                                    <button type="button" class="rounded-lg px-5 py-2.5 text-sm font-bold text-white shadow-sm"
+                                            style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);" @click="$dispatch('open-finish')">
                                         Selesai
                                     </button>
                                 </template>
@@ -99,7 +113,7 @@
                 {{-- Navigasi nomor --}}
                 <aside class="lg:sticky lg:top-24 lg:self-start">
                     <div class="card p-5">
-                        <h3 class="text-sm font-semibold text-navy-900">Navigasi Soal</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">Navigasi Soal</h3>
 
                         <div class="mt-4 grid grid-cols-6 gap-2 lg:grid-cols-5">
                             @foreach($testQuestions as $index => $testQuestion)
@@ -114,7 +128,7 @@
 
                         <div class="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
                             <div class="flex items-center gap-2">
-                                <span class="h-3 w-3 rounded bg-navy-900"></span> Sudah dijawab
+                                <span class="h-3 w-3 rounded" style="background:#1e3c72;"></span> Sudah dijawab
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="h-3 w-3 rounded bg-amber-400"></span> Sedang dikerjakan
@@ -124,7 +138,9 @@
                             </div>
                         </div>
 
-                        <button type="button" @click="$dispatch('open-finish')" class="btn-primary mt-5 w-full">
+                        <button type="button" @click="$dispatch('open-finish')"
+                                class="mt-5 w-full rounded-lg px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5"
+                                style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
                             Selesaikan Tes
                         </button>
                     </div>
@@ -210,10 +226,10 @@
                 },
 
                 navClass(questionId, index) {
-                    if (this.current === index) return 'ring-2 ring-brand-500 ring-offset-1 bg-brand-50 text-brand-700';
+                    if (this.current === index) return 'ring-2 ring-[#2a5298] ring-offset-1 bg-blue-50 text-[#1e3c72]';
                     const answered = this.answers[questionId];
                     return answered
-                        ? 'bg-navy-900 text-white'
+                        ? 'bg-catbn text-white'
                         : 'border border-slate-300 bg-white text-slate-500 hover:bg-slate-100';
                 },
 

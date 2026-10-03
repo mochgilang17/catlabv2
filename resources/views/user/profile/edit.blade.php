@@ -1,45 +1,58 @@
-<x-layouts.user title="Profil" active="profile">
-    <div class="mx-auto max-w-3xl space-y-6">
-        <x-page-header title="Profil Saya" subtitle="Kelola informasi akun dan keamanan." />
+<x-layouts.user title="Profil Saya">
+    <div class="mb-6">
+        <a href="{{ route('user.dashboard') }}" class="inline-flex items-center gap-2 text-sm font-medium text-[#1e3c72] hover:underline">
+            <x-icon name="arrow-left" class="h-4 w-4" /> Kembali ke Dashboard
+        </a>
+    </div>
 
-        @if(session('success'))
-            <x-alert type="success" dismissible>{{ session('success') }}</x-alert>
-        @endif
+    <div class="mb-8">
+        <h2 class="flex items-center gap-2 text-2xl font-bold text-[#1e3c72]">
+            <x-icon name="user-circle" class="h-7 w-7" /> Profil Saya
+        </h2>
+        <p class="mt-1 text-slate-600">Kelola informasi akun dan keamanan Anda.</p>
+    </div>
 
-        {{-- Info akun --}}
-        <div class="card p-6">
-            <div class="flex items-center gap-4">
-                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-xl font-bold text-white">
-                    {{ strtoupper(substr($user->name, 0, 1)) }}
-                </span>
-                <div>
-                    <p class="font-bold text-navy-900">{{ $user->name }}</p>
-                    <p class="text-sm text-slate-500">{{ $user->email }}</p>
-                </div>
+    @if(session('success'))
+        <x-alert type="success" dismissible class="mb-6">{{ session('success') }}</x-alert>
+    @endif
+
+    {{-- Info Akun --}}
+    <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-col items-center gap-4 sm:flex-row">
+            <span class="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-bold text-white" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+                {{ strtoupper(substr($user->name, 0, 1)) }}
+            </span>
+            <div class="text-center sm:text-left">
+                <p class="text-lg font-bold text-slate-800">{{ $user->name }}</p>
+                <p class="text-sm text-slate-500">{{ $user->email }}</p>
             </div>
-            <div class="mt-5 flex flex-wrap gap-4 border-t border-slate-100 pt-5 text-sm">
+            <div class="ml-auto grid grid-cols-3 gap-4 text-center">
                 <div>
-                    <p class="text-slate-500">Kuota tersisa</p>
-                    <p class="font-semibold text-navy-900">{{ $user->totalQuotaLeft() }} tes</p>
+                    <p class="text-xs text-slate-500">Kuota</p>
+                    <p class="text-xl font-bold text-[#1e3c72]">{{ $user->totalQuotaLeft() }}</p>
                 </div>
                 <div>
-                    <p class="text-slate-500">Tes gratis terpakai</p>
-                    <p class="font-semibold text-navy-900">{{ $user->free_quota_used }} / {{ $user->free_quota }}</p>
+                    <p class="text-xs text-slate-500">Tes Gratis</p>
+                    <p class="text-xl font-bold text-[#1e3c72]">{{ $user->free_quota_used }}/{{ $user->free_quota }}</p>
                 </div>
                 <div>
-                    <p class="text-slate-500">Bergabung</p>
-                    <p class="font-semibold text-navy-900">{{ $user->created_at->translatedFormat('d M Y') }}</p>
+                    <p class="text-xs text-slate-500">Bergabung</p>
+                    <p class="text-sm font-bold text-[#1e3c72]">{{ $user->created_at->translatedFormat('d M Y') }}</p>
                 </div>
             </div>
         </div>
+    </div>
 
-        {{-- Form profil --}}
-        <form method="POST" action="{{ route('user.profile.update') }}" class="card p-6">
+    <div class="grid gap-6 lg:grid-cols-2">
+        {{-- Form Profil --}}
+        <form method="POST" action="{{ route('user.profile.update') }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             @csrf
             @method('PATCH')
-            <h2 class="font-semibold text-navy-900">Informasi Akun</h2>
+            <h3 class="mb-5 flex items-center gap-2 font-bold text-[#1e3c72]">
+                <x-icon name="user-circle" class="h-5 w-5" /> Informasi Akun
+            </h3>
 
-            <div class="mt-5 space-y-4">
+            <div class="space-y-4">
                 <div>
                     <label for="name" class="form-label">Nama Lengkap</label>
                     <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" class="form-input" required>
@@ -57,18 +70,23 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <button type="submit" class="btn-brand">Simpan Perubahan</button>
+            <div class="mt-6">
+                <button type="submit" class="w-full rounded-lg px-4 py-2.5 text-sm font-bold text-white shadow-sm"
+                        style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+                    Simpan Perubahan
+                </button>
             </div>
         </form>
 
-        {{-- Form password --}}
-        <form method="POST" action="{{ route('user.profile.password') }}" class="card p-6">
+        {{-- Form Password --}}
+        <form method="POST" action="{{ route('user.profile.password') }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             @csrf
             @method('PUT')
-            <h2 class="font-semibold text-navy-900">Ubah Password</h2>
+            <h3 class="mb-5 flex items-center gap-2 font-bold text-[#1e3c72]">
+                <x-icon name="shield" class="h-5 w-5" /> Ubah Password
+            </h3>
 
-            <div class="mt-5 space-y-4">
+            <div class="space-y-4">
                 <div>
                     <label for="current_password" class="form-label">Password Saat Ini</label>
                     <input id="current_password" type="password" name="current_password" class="form-input" required autocomplete="current-password">
@@ -85,8 +103,10 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <button type="submit" class="btn-primary">Ubah Password</button>
+            <div class="mt-6">
+                <button type="submit" class="w-full rounded-lg border-2 border-[#1e3c72] px-4 py-2.5 text-sm font-bold text-[#1e3c72] transition-colors hover:bg-[#1e3c72] hover:text-white">
+                    Ubah Password
+                </button>
             </div>
         </form>
     </div>

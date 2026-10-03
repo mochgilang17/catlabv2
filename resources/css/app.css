@@ -113,6 +113,15 @@
         @apply bg-navy-900 text-white hover:bg-navy-900 hover:text-white;
     }
 
+    /* Warna tema CAT BKN */
+    .bg-catbn { background-color: #1e3c72; }
+    .bg-catbn-grad { background-image: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+    .bg-catbn-header { background-image: linear-gradient(135deg, #36506C 0%, #2a5298 100%); }
+    .bg-green-grad { background-image: linear-gradient(135deg, #28a745 0%, #20c997 100%); }
+    .bg-orange-grad { background-image: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); }
+    .text-catbn { color: #1e3c72; }
+    .border-catbn { border-color: #1e3c72; }
+
     /* Tabel */
     .table-wrap {
         @apply overflow-x-auto;

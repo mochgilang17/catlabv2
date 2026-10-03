@@ -44,7 +44,7 @@
                         <!-- Action Buttons (Pill-shaped) -->
                         <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
                             @guest
-                                <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white bg-accent-600 hover:bg-accent-700 transition-all duration-200 shadow-lg shadow-orange-200 hover:-translate-y-0.5">
+                                <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white bg-sky-500 hover:bg-sky-600 transition-all duration-200 shadow-lg shadow-sky-200 hover:-translate-y-0.5">
                                     Mulai Tes Gratis (5x)
                                     <x-icon name="arrow-right" class="w-4 h-4" />
                                 </a>
@@ -129,33 +129,6 @@
                                 @endif
                             </div>
                         </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- Floating Stats Bar (Elevated Horizontal Card) -->
-            <div class="mt-10 lg:mt-12 bg-white rounded-2xl p-6 sm:p-8 shadow-card border border-slate-200/70">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-100">
-                    
-                    <div class="flex flex-col items-center text-center pt-3 md:pt-0">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ number_format($totalUsers) }}<span class="text-sky-500">+</span></span>
-                        <span class="text-xs font-medium text-slate-500 mt-1">Pejuang Terdaftar</span>
-                    </div>
-
-                    <div class="flex flex-col items-center text-center pt-3 md:pt-0">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">3<span class="text-sky-500"> Subtes</span></span>
-                        <span class="text-xs font-medium text-slate-500 mt-1">TWK, TIU & TKP</span>
-                    </div>
-
-                    <div class="flex flex-col items-center text-center pt-3 md:pt-0">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">100<span class="text-sky-500">%</span></span>
-                        <span class="text-xs font-medium text-slate-500 mt-1">Standar Resmi BKN</span>
-                    </div>
-
-                    <div class="flex flex-col items-center text-center pt-3 md:pt-0">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Real<span class="text-sky-500">-Time</span></span>
-                        <span class="text-xs font-medium text-slate-500 mt-1">Timer & Scoring</span>
                     </div>
 
                 </div>
@@ -271,45 +244,6 @@
             </div>
         </section>
 
-        <!-- Kategori Section (Elevated Cards Grid) -->
-        <section id="kategori" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div class="text-center max-w-2xl mx-auto">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold uppercase tracking-wider mb-2">
-                    Materi Ujian
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                    Kategori & Kisi-Kisi Soal
-                </h2>
-                <p class="mt-2 text-sm text-slate-500">
-                    Sistem soal disusun dinamis sesuai dengan kompetensi dasar Seleksi Calon Pegawai Negeri Sipil.
-                </p>
-            </div>
-
-            <div class="mt-12 grid gap-6 md:grid-cols-3">
-                @forelse($categories as $category)
-                    <div class="group bg-white/80 backdrop-blur-md rounded-2xl p-6 border border-slate-100 shadow-lg shadow-slate-100/60 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-sky-600 transition-colors">{{ $category->name }}</h3>
-                            <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold">{{ $category->children->count() }} sub</span>
-                        </div>
-                        @if($category->description)
-                            <p class="mt-2 text-xs sm:text-sm text-slate-500">{{ $category->description }}</p>
-                        @endif
-                        <ul class="mt-4 space-y-2 border-t border-slate-100 pt-4">
-                            @foreach($category->children as $child)
-                                <li class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-sky-500 shrink-0"></span>
-                                    {{ $child->name }}
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @empty
-                    <p class="text-slate-400 text-sm text-center col-span-3">Belum ada kategori soal.</p>
-                @endforelse
-            </div>
-        </section>
-
         <!-- Paket Section (Modern Showcase) -->
         <section id="paket" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div class="text-center max-w-2xl mx-auto">
@@ -369,7 +303,7 @@
                         </div>
 
                         <div class="mt-8">
-                            <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all {{ $featured ? 'bg-accent-600 hover:bg-accent-700 text-white shadow-md shadow-orange-200' : 'bg-slate-900 hover:bg-slate-800 text-white' }}">
+                            <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all {{ $featured ? 'bg-sky-500 hover:bg-sky-600 text-white shadow-md shadow-sky-200' : 'bg-slate-900 hover:bg-slate-800 text-white' }}">
                                 Pilih Paket Ini
                             </a>
                         </div>
@@ -379,7 +313,32 @@
                 @endforelse
             </div>
         </section>
+        <!-- Floating Stats Bar (Elevated Horizontal Card) -->
+            <div class="mt-10 lg:mt-12 bg-white rounded-2xl p-6 sm:p-8 shadow-card border border-slate-200/70">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+                    
+                    <div class="flex flex-col items-center text-center pt-3 md:pt-0">
+                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ number_format($totalUsers) }}<span class="text-sky-500">+</span></span>
+                        <span class="text-xs font-medium text-slate-500 mt-1">Pejuang Terdaftar</span>
+                    </div>
 
+                    <div class="flex flex-col items-center text-center pt-3 md:pt-0">
+                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">3<span class="text-sky-500"> Subtes</span></span>
+                        <span class="text-xs font-medium text-slate-500 mt-1">TWK, TIU & TKP</span>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center pt-3 md:pt-0">
+                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">100<span class="text-sky-500">%</span></span>
+                        <span class="text-xs font-medium text-slate-500 mt-1">Standar Resmi BKN</span>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center pt-3 md:pt-0">
+                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Real<span class="text-sky-500">-Time</span></span>
+                        <span class="text-xs font-medium text-slate-500 mt-1">Timer & Scoring</span>
+                    </div>
+
+                </div>
+            </div>
         <!-- CTA Section -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div class="bg-gradient-to-r from-slate-900 via-navy-950 to-slate-900 rounded-3xl p-8 sm:p-14 text-center text-white relative overflow-hidden shadow-2xl">

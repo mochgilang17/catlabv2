@@ -26,7 +26,13 @@ class TransactionController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('user.transactions.index', compact('transactions'));
+        $activePackages = $request->user()->userPackages()
+            ->with('package')
+            ->where('is_active', true)
+            ->latest()
+            ->get();
+
+        return view('user.transactions.index', compact('transactions', 'activePackages'));
     }
 
     /**
