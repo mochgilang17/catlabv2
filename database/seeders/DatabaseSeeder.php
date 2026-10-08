@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -65,7 +66,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($tree as $i => $node) {
             $parent = Category::updateOrCreate(
-                ['slug' => \Illuminate\Support\Str::slug($node['name'])],
+                ['slug' => Str::slug($node['name'])],
                 [
                     'name' => $node['name'],
                     'description' => $node['desc'],
@@ -79,7 +80,7 @@ class DatabaseSeeder extends Seeder
 
             foreach ($node['children'] as $j => $childName) {
                 $child = Category::updateOrCreate(
-                    ['slug' => \Illuminate\Support\Str::slug($node['name'] . '-' . $childName)],
+                    ['slug' => Str::slug($node['name'].'-'.$childName)],
                     [
                         'name' => $childName,
                         'parent_id' => $parent->id,
@@ -88,7 +89,7 @@ class DatabaseSeeder extends Seeder
                         'is_active' => true,
                     ]
                 );
-                $subMap[$node['name'] . '/' . $childName] = $child;
+                $subMap[$node['name'].'/'.$childName] = $child;
             }
         }
 
@@ -113,7 +114,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($packages as $i => $p) {
             Package::updateOrCreate(
-                ['slug' => \Illuminate\Support\Str::slug($p['name'])],
+                ['slug' => Str::slug($p['name'])],
                 [
                     'name' => $p['name'],
                     'description' => $p['desc'],
@@ -125,6 +126,15 @@ class DatabaseSeeder extends Seeder
                     'order' => $i,
                 ]
             );
+        }
+
+        // ---------------------------------------------------------------
+        // Hubungkan paket jual ke paket soal premium (3–10)
+        // Starter/Pro/Unlimited sama-sama membuka paket soal 3–10.
+        // ---------------------------------------------------------------
+        $premiumSetIds = ExamSet::whereBetween('order', [3, 10])->pluck('id');
+        foreach (Package::all() as $package) {
+            $package->examSets()->sync($premiumSetIds);
         }
 
         // ---------------------------------------------------------------
@@ -259,21 +269,28 @@ class DatabaseSeeder extends Seeder
 
     protected function seedExamSets(): void
     {
-        $examSet = ExamSet::updateOrCreate(
-            ['slug' => 'paket-soal-1'],
-            [
-                'name' => 'Paket Soal 1',
-                'description' => 'Paket latihan contoh dengan urutan soal tetap.',
-                'is_active' => true,
-                'order' => 1,
-            ]
-        );
+        // 10 paket soal: 1–2 gratis, 3–10 premium (terbuka via paket jual).
+        for ($i = 1; $i <= 10; $i++) {
+            ExamSet::updateOrCreate(
+                ['slug' => 'paket-soal-'.$i],
+                [
+                    'name' => 'Paket Soal '.$i,
+                    'description' => $i <= 2 ? 'Paket latihan gratis.' : 'Paket soal premium.',
+                    'is_free' => $i <= 2,
+                    'is_active' => true,
+                    'order' => $i,
+                ]
+            );
+        }
+
+        // Paket Soal 1 diisi semua soal aktif.
+        $set1 = ExamSet::where('slug', 'paket-soal-1')->first();
+        $set1->examSetQuestions()->delete();
 
         $questionIds = Question::active()->orderBy('category_id')->orderBy('id')->pluck('id');
-        $examSet->examSetQuestions()->delete();
 
         foreach ($questionIds as $index => $questionId) {
-            $examSet->examSetQuestions()->create([
+            $set1->examSetQuestions()->create([
                 'question_id' => $questionId,
                 'order' => $index + 1,
             ]);
