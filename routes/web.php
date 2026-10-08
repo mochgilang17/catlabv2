@@ -25,6 +25,7 @@ Route::middleware(['auth', 'active'])
         Route::get('/dashboard', [User\DashboardController::class, 'index'])->name('dashboard');
 
         // Tes
+        Route::get('/paket-soal', [User\ExamSetController::class, 'index'])->name('paket-soal');
         Route::get('/tes/mulai', [User\TestController::class, 'create'])->name('tests.create');
         Route::post('/tes/mulai', [User\TestController::class, 'store'])->name('tests.store');
         Route::get('/tes', [User\TestController::class, 'index'])->name('tests.index');
