@@ -656,10 +656,12 @@ foreach (Package::all() as $package) {
 }
 ```
 
-- [ ] **Step 3: Jalankan seeder**
+- [ ] **Step 3: Jalankan seeder (TANPA fresh — data existing harus aman)**
 
-Run: `php artisan migrate:fresh --seed`
-Expected: 10 exam set, paket jual terhubung ke 8 paket soal premium.
+Run: `php artisan migrate` (bila kolom/pivot belum ada) lalu `php artisan db:seed`
+Expected: 10 exam set, paket jual terhubung ke 8 paket soal premium. **User existing & data tes TIDAK terhapus** (seeder memakai `updateOrCreate`).
+
+> **PENTING:** JANGAN pakai `migrate:fresh` — itu akan menghapus user asli & hasil tes yang sudah ada. Cukup `db:seed`.
 
 - [ ] **Step 4: Verifikasi cepat**
 
