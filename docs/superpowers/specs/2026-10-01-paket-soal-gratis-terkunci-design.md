@@ -97,7 +97,15 @@ Kuota tetap berlaku:
 - Admin bisa set `is_free` & relasi paket→paket soal.
 - Pint + `npm run build` + render HTTP 200.
 
-## 9. Pertanyaan Terbuka untuk User
-1. **Halaman daftar paket soal**: halaman baru terpisah `/app/paket-soal`, atau langsung di dashboard? (Rekomendasi: halaman baru, dashboard tombol mengarah ke sana.)
-2. **Paket jual yang ada** (Starter/Pro/Unlimited): diganti namanya jadi apa? Misal "Paket Buka Soal 3–5" dst. Atau biarkan nama, hanya relasinya diatur admin?
-3. **Urutan pengerjaan**: apakah paket soal harus dikerjakan berurutan (3 dulu sebelum 4), atau bebas selama terbuka?
+## 9. Keputusan Final (hasil klarifikasi)
+
+1. **Halaman daftar paket soal**: **halaman baru** di `/app/paket-soal`. Tombol "Mulai Ujian" di dashboard mengarah ke sana.
+2. **Paket jual**:
+   - **Gratis**: paket soal 1 & 2 (`is_free = true`).
+   - **Starter**: membuka paket soal **3–10**.
+   - **Pro & Unlimited**: juga membuka **3–10** (sama seperti Starter untuk sekarang). Pembedanya nanti berupa **fitur tambahan** (mis. video pembahasan, dll) — belum diimplementasikan di iterasi ini, hanya disiapkan relasinya.
+3. **Urutan pengerjaan**: **bebas** — user boleh pilih paket soal mana saja selama terbuka (tidak wajib berurutan).
+
+### Catatan implementasi atas keputusan ini
+- Relasi `Package ↔ ExamSet` sudah fleksibel: Starter/Pro/Unlimited semuanya dihubungkan ke ExamSet 3–10 pada seeder.
+- Fitur tambahan Pro/Unlimited (video pembahasan dsb) **di luar scope** iterasi ini. Hanya pastikan skema (relasi & `features` yang sudah ada di Package) tidak menghalangi penambahan nanti.
