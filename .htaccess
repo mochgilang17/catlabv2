@@ -1,0 +1,26 @@
+# ===========================================================================
+# .htaccess ROOT untuk Hostinger Shared Hosting (Git deploy)
+# ---------------------------------------------------------------------------
+# Karena Git deploy Hostinger menarik seluruh repo ke public_html, file ini
+# berada di root public_html. Tugasnya: arahkan SEMUA request ke folder
+# public/ (front controller Laravel berada di public/index.php).
+#
+# CATATAN: file ini HANYA untuk produksi Hostinger. Di dev lokal (php artisan
+# serve) file ini diabaikan, jadi aman ikut ter-commit.
+# ===========================================================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Jika request sudah menuju folder public/, biarkan lewat.
+    RewriteCond %{REQUEST_URI} ^/public/
+    RewriteRule ^ - [L]
+
+    # Selain itu, arahkan ke public/.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Blokir akses langsung ke file sensitif (andai request lolos rewrite).
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>

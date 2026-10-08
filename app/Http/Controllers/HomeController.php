@@ -7,8 +7,8 @@ use App\Models\Package;
 use App\Models\Question;
 use App\Models\Test;
 use App\Models\User;
-use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
@@ -30,13 +30,23 @@ class HomeController extends Controller
             ->orderBy('order')
             ->get();
 
+        // Ranking Harian
+        $dailyRanking = Test::where('status', 'completed')
+            ->where('finished_at', '>=', now()->startOfDay())
+            ->select('user_id', DB::raw('SUM(score) as total_score'))
+            ->groupBy('user_id')
+            ->orderByDesc('total_score')
+            ->limit(3)
+            ->with('user')
+            ->get();
+
         // Ranking Mingguan
         $weeklyRanking = Test::where('status', 'completed')
             ->where('finished_at', '>=', now()->startOfWeek())
             ->select('user_id', DB::raw('SUM(score) as total_score'))
             ->groupBy('user_id')
             ->orderByDesc('total_score')
-            ->limit(5)
+            ->limit(3)
             ->with('user')
             ->get();
 
@@ -46,11 +56,11 @@ class HomeController extends Controller
             ->select('user_id', DB::raw('SUM(score) as total_score'))
             ->groupBy('user_id')
             ->orderByDesc('total_score')
-            ->limit(5)
+            ->limit(3)
             ->with('user')
             ->get();
 
-        return view('public.home', compact('packages', 'categories', 'totalUsers', 'weeklyRanking', 'monthlyRanking'));
+        return view('public.home', compact('packages', 'categories', 'totalUsers', 'dailyRanking', 'weeklyRanking', 'monthlyRanking'));
     }
 
     /**

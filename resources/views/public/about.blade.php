@@ -14,93 +14,82 @@
         </div>
     </section>
 
-    <!-- Section Founders -->
+    <!-- Section Tim Founder -->
     <section class="py-20 bg-white">
         <div class="mx-auto max-w-7xl px-6">
             <div class="text-center mb-16">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold uppercase tracking-wider mb-3">
+                    <x-icon name="users" class="w-3.5 h-3.5" /> Tim Kami
+                </span>
                 <h2 class="text-3xl font-bold text-slate-900">Tim di Balik CATLAB</h2>
                 <p class="mt-3 text-slate-500">Profesional dan praktisi yang siap mendampingi perjalanan karier ASN Anda.</p>
             </div>
 
-            <div class="grid md:grid-cols-3 gap-8">
-                @for($i = 1; $i <= 3; $i++)
-                    @php
-                        $photo = setting("founder_{$i}_photo");
-                        $name = setting("founder_{$i}_name", "Founder $i");
-                        $title = setting("founder_{$i}_title", "Co-Founder");
-                        $bio = setting("founder_{$i}_bio", "");
-                    @endphp
-                    <div class="group flex flex-col items-center p-8 rounded-3xl bg-slate-50 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300">
-                        <div class="h-32 w-32 rounded-full overflow-hidden border-4 border-white shadow-md mb-6">
-                            @if($photo)
-                                <img src="{{ asset('storage/' . $photo) }}" alt="{{ $name }}" class="h-full w-full object-cover">
-                            @else
-                                <div class="h-full w-full bg-slate-200 flex items-center justify-center text-slate-400">
-                                    <x-icon name="user-circle" class="h-16 w-16" />
-                                </div>
-                            @endif
-                        </div>
-                        <h3 class="text-xl font-bold text-slate-900">{{ $name }}</h3>
-                        <p class="text-sm font-semibold text-sky-600 mt-1">{{ $title }}</p>
-                        <p class="mt-4 text-center text-sm text-slate-600 leading-relaxed">"{{ $bio }}"</p>
-                    </div>
-                @endfor
-            </div>
-        </div>
-    </section>
+            <!-- Grid: Founder (2 kolom) + 2 Co-Founders (masing-masing 1 kolom) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
 
-    <!-- Stats -->
-    <section class="py-16 bg-slate-900 text-white">
-        <div class="mx-auto max-w-7xl px-6 grid grid-cols-2 md:grid-cols-3 gap-8">
-            <div class="text-center">
-                <p class="text-4xl font-extrabold">{{ number_format($stats['total_users']) }}+</p>
-                <p class="mt-2 text-sm text-slate-400">Peserta Terdaftar</p>
-            </div>
-            <div class="text-center">
-                <p class="text-4xl font-extrabold">{{ number_format($stats['total_tests']) }}+</p>
-                <p class="mt-2 text-sm text-slate-400">Tryout Selesai</p>
-            </div>
-            <div class="text-center col-span-2 md:col-span-1">
-                <p class="text-4xl font-extrabold">{{ number_format($stats['total_questions']) }}+</p>
-                <p class="mt-2 text-sm text-slate-400">Bank Soal</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact -->
-    <section class="py-20 bg-slate-50">
-        <div class="mx-auto max-w-7xl px-6 grid lg:grid-cols-2 gap-12">
-            <div class="space-y-6">
-                <h2 class="text-3xl font-bold text-slate-900">Hubungi Kami</h2>
-                <div class="space-y-4">
-                    <div class="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm border border-slate-100">
-                        <x-icon name="mail" class="w-6 h-6 text-sky-500" />
-                        <span class="text-slate-700">{{ setting('contact_email') }}</span>
+                <!-- Founder (Tengah Atas, lebar 2 kolom) -->
+                <div class="md:col-span-2 flex flex-col items-center p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-sky-50 to-white border border-sky-100 shadow-lg text-center">
+                    <div class="h-32 w-32 sm:h-36 sm:w-36 rounded-full overflow-hidden border-4 border-white shadow-md mb-6">
+                        <img src="{{ asset('storage/foto/founder.png') }}" alt="dr. Iskandar Ahmaddien" class="h-full w-full object-cover object-top">
                     </div>
-                    <div class="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm border border-slate-100">
-                        <x-icon name="whatsapp" class="w-6 h-6 text-sky-500" />
-                        <span class="text-slate-700">{{ setting('contact_phone') }}</span>
-                    </div>
-                    <div class="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm border border-slate-100">
-                        <x-icon name="map-pin" class="w-6 h-6 text-sky-500" />
-                        <span class="text-slate-700">{{ setting('contact_address') }}</span>
-                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-sky-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm mb-3">
+                        Founder
+                    </span>
+                    <h3 class="text-2xl font-extrabold text-slate-900">dr. Iskandar Ahmaddien</h3>
+                    <p class="text-sm font-semibold text-sky-600 mt-1">Kepala BPS Kabupaten Nunukan</p>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed max-w-3xl">
+                        Dr. Iskandar Ahmaddien merupakan Kepala Badan Pusat Statistik Kabupaten Nunukan sejak November 2023. Berlatar belakang pendidikan di bidang statistika, ekonomi, hukum, manajemen, dan administrasi publik. Berpengalaman dalam kepemimpinan organisasi, pengelolaan data statistik, pengadaan barang dan jasa, serta pengembangan sumber daya manusia. Beliau juga aktif dalam kegiatan akademik dan publikasi ilmiah, serta berkomitmen mendorong tata kelola statistik yang profesional, inovatif, dan berorientasi pada pelayanan publik.
+                    </p>
+                    <a href="https://www.linkedin.com/in/dr-iskandar-ahmaddien-435192194/" target="_blank" rel="noopener"
+                       class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-sky-700 bg-sky-100 hover:bg-sky-200 transition-all">
+                        <x-icon name="user-circle" class="w-4 h-4" />
+                        Lihat Profil LinkedIn
+                    </a>
                 </div>
-            </div>
 
-            <div class="space-y-6">
-                <h2 class="text-3xl font-bold text-slate-900">Sosial Media</h2>
-                <div class="grid grid-cols-2 gap-4">
-                    @foreach(['instagram', 'tiktok', 'youtube', 'telegram'] as $soc)
-                        @if($val = setting('social_' . $soc))
-                            <a href="#" class="p-4 bg-white rounded-xl border border-slate-100 shadow-sm hover:border-sky-300 transition-all flex items-center gap-3">
-                                <x-icon :name="$soc" class="w-5 h-5 text-sky-500" />
-                                <span class="font-semibold text-slate-700">{{ $val }}</span>
-                            </a>
-                        @endif
-                    @endforeach
+                <!-- Co-Founder 1 -->
+                <div class="flex flex-col items-center p-8 rounded-3xl bg-slate-50 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 text-center">
+                    <div class="h-32 w-32 rounded-full overflow-hidden border-4 border-white shadow-md mb-6">
+                        <img src="{{ asset('storage/foto/co-founder_1.png') }}" alt="Septian Tegar Yuristiawan" class="h-full w-full object-cover object-top">
+                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm mb-3">
+                        Co-Founder
+                    </span>
+                    <h3 class="text-xl font-bold text-slate-900">Septian Tegar Yuristiawan, S.Tr.Stat</h3>
+                    <p class="text-sm font-semibold text-sky-600 mt-1">Data Scientist | Statistician | Web Developer</p>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+                        Pegawai Badan Pusat Statistik Kabupaten Nunukan yang berfokus pada pengembangan teknologi informasi, analisis data, dan inovasi digital. Lulusan Politeknik Statistika STIS tahun 2024 ini aktif mengembangkan aplikasi berbasis web, kecerdasan buatan (AI), serta sistem informasi geografis untuk mendukung efisiensi proses statistik dan meningkatkan kualitas pelayanan data kepada masyarakat. Beberapa inovasinya meliputi VIRA, SNAPWANGI, dan EasyReport.
+                    </p>
+                    <a href="https://www.linkedin.com/in/septian-tegar-yuristiawan-b1ba9224a/" target="_blank" rel="noopener"
+                       class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-sky-700 bg-sky-100 hover:bg-sky-200 transition-all">
+                        <x-icon name="user-circle" class="w-4 h-4" />
+                        Lihat Profil LinkedIn
+                    </a>
+                </div>
+
+                <!-- Co-Founder 2 -->
+                <div class="flex flex-col items-center p-8 rounded-3xl bg-slate-50 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 text-center">
+                    <div class="h-32 w-32 rounded-full overflow-hidden border-4 border-white shadow-md mb-6">
+                        <img src="{{ asset('storage/foto/co-founder_2.png') }}" alt="Mohammad Gilang" class="h-full w-full object-cover object-top">
+                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm mb-3">
+                        Co-Founder
+                    </span>
+                    <h3 class="text-xl font-bold text-slate-900">Mohammad Gilang</h3>
+                    <p class="text-sm font-semibold text-sky-600 mt-1">Software Developer</p>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+                        Lulusan S1 Teknik Informatika Universitas Borneo Tarakan yang berfokus pada pengembangan perangkat lunak dan sistem informasi.
+                    </p>
                 </div>
             </div>
         </div>
     </section>
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6 lg:px-8 text-xs text-slate-500">
+            <x-brand-logo />
+            <p>&copy; {{ date('Y') }} {{ setting('site_name', config('catlab.name')) }}. Platform latihan & tryout CAT CPNS.</p>
+        </div>
+    </footer>
 </x-layouts.public>
