@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\ExamSetRequest;
 use App\Models\Category;
 use App\Models\ExamSet;
 use App\Models\ExamSetQuestion;
+use App\Models\Package;
 use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,7 @@ class ExamSetController extends Controller
         return view('admin.exam-sets.create', [
             'examSet' => null,
             'questions' => $this->questionOptions(),
+            'packages' => Package::orderBy('name')->get(),
         ]);
     }
 
@@ -40,9 +42,13 @@ class ExamSetController extends Controller
         $questionIds = $request->input('question_ids', []);
         unset($data['question_ids']);
 
-        DB::transaction(function () use ($data, $questionIds) {
+        $packageIds = $request->input('package_ids', []);
+        unset($data['package_ids']);
+
+        DB::transaction(function () use ($data, $questionIds, $packageIds) {
             $examSet = ExamSet::create($data);
             $this->syncQuestions($examSet, $questionIds);
+            $examSet->packages()->sync($packageIds);
         });
 
         return redirect()->route('admin.exam-sets.index')->with('success', 'Paket soal berhasil ditambahkan.');
@@ -50,11 +56,12 @@ class ExamSetController extends Controller
 
     public function edit(ExamSet $examSet): View
     {
-        $examSet->load('examSetQuestions');
+        $examSet->load(['examSetQuestions', 'packages']);
 
         return view('admin.exam-sets.edit', [
             'examSet' => $examSet,
             'questions' => $this->questionOptions($examSet->id),
+            'packages' => Package::orderBy('name')->get(),
         ]);
     }
 
@@ -69,9 +76,13 @@ class ExamSetController extends Controller
         $questionIds = $request->input('question_ids', []);
         unset($data['question_ids']);
 
-        DB::transaction(function () use ($examSet, $data, $questionIds) {
+        $packageIds = $request->input('package_ids', []);
+        unset($data['package_ids']);
+
+        DB::transaction(function () use ($examSet, $data, $questionIds, $packageIds) {
             $examSet->update($data);
             $this->syncQuestions($examSet, $questionIds);
+            $examSet->packages()->sync($packageIds);
         });
 
         return redirect()->route('admin.exam-sets.index')->with('success', 'Paket soal berhasil diperbarui.');

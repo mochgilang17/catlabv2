@@ -45,6 +45,35 @@
         </div>
     </div>
 
+    <div class="card space-y-5 p-6">
+        <div>
+            <h2 class="font-semibold text-navy-900">Akses &amp; Paket</h2>
+            <p class="mt-1 text-sm text-slate-500">Atur apakah paket soal ini gratis, dan paket jual mana yang membukanya.</p>
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+            <input type="checkbox" name="is_free" value="1" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                   @checked(old('is_free', $examSet->is_free ?? false))>
+            Paket soal ini GRATIS untuk semua user
+        </label>
+
+        <div>
+            <label for="package_ids" class="form-label">Dibuka oleh Paket Jual</label>
+            <select id="package_ids" name="package_ids[]" multiple size="4" class="form-select">
+                @php
+                    $selectedPackages = collect(old('package_ids', $examSet && $examSet->relationLoaded('packages') ? $examSet->packages->pluck('id')->all() : []))->map(fn ($id) => (int) $id)->all();
+                @endphp
+                @forelse($packages as $package)
+                    <option value="{{ $package->id }}" @selected(in_array($package->id, $selectedPackages, true))>{{ $package->name }}</option>
+                @empty
+                    <option disabled>Belum ada paket jual.</option>
+                @endforelse
+            </select>
+            <p class="mt-1 text-xs text-slate-400">Pilih satu atau lebih. Paket soal ini terbuka bila user memiliki salah satu paket jual yang dipilih. (Diabaikan bila ditandai GRATIS.)</p>
+            @error('package_ids') <p class="form-error">{{ $message }}</p> @enderror
+        </div>
+    </div>
+
     @php
         $categoryNames = $questions->keys()->all();
         $flatQuestions = $questions->flatten();
