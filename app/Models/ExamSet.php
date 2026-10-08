@@ -17,6 +17,7 @@ class ExamSet extends Model
         'name',
         'slug',
         'description',
+        'is_free',
         'is_active',
         'order',
     ];
@@ -24,6 +25,7 @@ class ExamSet extends Model
     protected function casts(): array
     {
         return [
+            'is_free' => 'boolean',
             'is_active' => 'boolean',
             'order' => 'integer',
         ];
@@ -76,8 +78,31 @@ class ExamSet extends Model
         return $this->hasMany(Test::class);
     }
 
+    public function packages(): BelongsToMany
+    {
+        return $this->belongsToMany(Package::class, 'exam_set_package');
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeFree($query)
+    {
+        return $query->where('is_free', true);
+    }
+
+    /**
+     * Apakah user boleh mengerjakan paket soal ini.
+     * Gratis = semua user. Berbayar = butuh paket aktif yang membukanya.
+     */
+    public function isAccessibleBy(User $user): bool
+    {
+        if ($this->is_free) {
+            return true;
+        }
+
+        return $user->hasActivePackageForExamSet($this);
     }
 }

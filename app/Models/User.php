@@ -6,12 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
     public const ROLE_ADMIN = 'admin';
+
     public const ROLE_USER = 'user';
 
     protected $fillable = [
@@ -115,5 +117,39 @@ class User extends Authenticatable
             ->with('package')
             ->latest()
             ->first();
+    }
+
+    /**
+     * Apakah user punya UserPackage aktif yang membuka exam set ini.
+     */
+    public function hasActivePackageForExamSet(ExamSet $examSet): bool
+    {
+        $packageIds = $examSet->packages()->pluck('packages.id');
+
+        if ($packageIds->isEmpty()) {
+            return false;
+        }
+
+        return $this->userPackages()
+            ->where('is_active', true)
+            ->whereIn('package_id', $packageIds)
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })
+            ->exists();
+    }
+
+    /**
+     * Semua paket soal beserta status akses user (untuk halaman pilih paket soal).
+     *
+     * @return Collection<int, array{exam_set: ExamSet, accessible: bool}>
+     */
+    public function examSetAccessList(): Collection
+    {
+        return ExamSet::active()
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ExamSet $set) => ['exam_set' => $set, 'accessible' => $set->isAccessibleBy($this)]);
     }
 }

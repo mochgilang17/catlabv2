@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -52,14 +53,20 @@ class Package extends Model
         $slug = $base;
         $i = 1;
         while (static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
-            $slug = $base . '-' . (++$i);
+            $slug = $base.'-'.(++$i);
         }
+
         return $slug;
     }
 
     public function userPackages(): HasMany
     {
         return $this->hasMany(UserPackage::class);
+    }
+
+    public function examSets(): BelongsToMany
+    {
+        return $this->belongsToMany(ExamSet::class, 'exam_set_package');
     }
 
     public function scopeActive($query)
