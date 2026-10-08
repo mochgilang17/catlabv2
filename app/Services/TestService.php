@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\ExamSet;
-use App\Models\Question;
 use App\Models\Test;
 use App\Models\TestAnswer;
 use App\Models\TestQuestion;
@@ -46,6 +45,10 @@ class TestService
 
             if (! $examSet) {
                 throw new RuntimeException('Paket soal tidak tersedia.');
+            }
+
+            if (! $examSet->isAccessibleBy($lockedUser)) {
+                throw new RuntimeException('Paket soal ini terkunci. Beli paket untuk membukanya.');
             }
 
             // Tentukan sumber kuota: gratis dulu, lalu kuota paket aktif
@@ -299,6 +302,7 @@ class TestService
                 return $code;
             }
         }
+
         return '';
     }
 }
