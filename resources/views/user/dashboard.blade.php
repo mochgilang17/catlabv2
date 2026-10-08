@@ -46,7 +46,7 @@
             @endif
 
             @if($stats['quota_left'] > 0)
-                <a href="{{ route('user.tests.create') }}"
+                <a href="{{ route('user.paket-soal') }}"
                    class="mt-4 inline-block w-full rounded-lg px-4 py-2.5 text-center text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5"
                    style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
                     Mulai Ujian
