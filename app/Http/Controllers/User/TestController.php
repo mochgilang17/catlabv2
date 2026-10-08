@@ -18,9 +18,7 @@ use RuntimeException;
 
 class TestController extends Controller
 {
-    public function __construct(private readonly TestService $tests)
-    {
-    }
+    public function __construct(private readonly TestService $tests) {}
 
     /**
      * Halaman "Mulai Tes": pilih kategori & jumlah soal.
@@ -50,6 +48,7 @@ class TestController extends Controller
             'categories' => $categories,
             'examSets' => $examSets,
             'quotaLeft' => $user->totalQuotaLeft(),
+            'examSetId' => $request->integer('exam_set_id') ?: null,
             'defaultCount' => (int) setting('questions_per_test', config('catlab.questions_per_test.total', 40)),
             'duration' => (int) setting('default_duration', config('catlab.default_duration', 60)),
         ]);
@@ -87,6 +86,7 @@ class TestController extends Controller
         // Jika melewati batas waktu, auto-submit
         if ($test->remainingSeconds() <= 0) {
             $this->tests->finishTest($test, auto: true);
+
             return redirect()->route('user.tests.result', $test)
                 ->with('info', 'Waktu pengerjaan telah habis. Tes diselesaikan otomatis.');
         }

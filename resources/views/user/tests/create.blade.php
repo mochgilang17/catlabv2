@@ -102,7 +102,7 @@
                 </div>
 
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-                    <button type="button" @click="$dispatch('open-confirm')"
+                    <button type="submit" form="start-test-form"
                             class="flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-base font-bold text-white shadow-md transition-all hover:-translate-y-0.5"
                             style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
                         <x-icon name="play" class="h-5 w-5" /> Mulai Ujian Sekarang
@@ -115,35 +115,11 @@
             </div>
         </div>
 
-        {{-- Content di-generate via form saat konfirmasi --}}
-        <form method="POST" action="{{ route('user.tests.store') }}" x-data="{ open: false }"
-              @open-confirm.window="open = true" x-cloak>
+        {{-- Form mulai tes. Submit langsung (tidak bergantung Alpine) + konfirmasi native. --}}
+        <form id="start-test-form" method="POST" action="{{ route('user.tests.store') }}"
+              onsubmit="return confirm('Mulai ujian sekarang? Timer akan berjalan otomatis.');">
             @csrf
-            <div x-show="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                <div class="absolute inset-0 bg-slate-900/50" @click="open = false"></div>
-                <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-                    <h3 class="flex items-center gap-2 text-lg font-bold text-slate-800">
-                        <x-icon name="exclamation" class="h-5 w-5 text-amber-500" /> Konfirmasi Mulai Ujian
-                    </h3>
-                    <div class="mt-4 text-sm text-slate-600">
-                        <p><strong>Apakah Anda yakin ingin memulai ujian?</strong></p>
-                        <ul class="mt-3 list-inside list-disc space-y-1">
-                            <li>Timer akan berjalan otomatis</li>
-                            <li>Anda tidak dapat mengulangi ujian</li>
-                            <li>Pastikan koneksi internet stabil</li>
-                        </ul>
-                    </div>
-                    <div class="mt-6 flex justify-end gap-3">
-                        <button type="button" @click="open = false" class="rounded-lg bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-300">
-                            Batal
-                        </button>
-                        <button type="submit" class="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold text-white"
-                                style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
-                            <x-icon name="play" class="h-4 w-4" /> Ya, Mulai Ujian
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <input type="hidden" name="exam_set_id" value="{{ $examSetId ?? '' }}">
         </form>
     @endif
 </x-layouts.user>
