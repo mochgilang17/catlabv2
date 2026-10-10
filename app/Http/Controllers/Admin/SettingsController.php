@@ -21,7 +21,6 @@ class SettingsController extends Controller
             'site_name' => ['label' => 'Nama Platform', 'default' => config('catlab.name'), 'type' => 'text', 'group' => 'Situs'],
             'site_tagline' => ['label' => 'Tagline', 'default' => config('catlab.tagline'), 'type' => 'text', 'group' => 'Situs'],
             'site_description' => ['label' => 'Deskripsi Singkat', 'default' => config('catlab.description'), 'type' => 'textarea', 'group' => 'Situs'],
-            'site_logo' => ['label' => 'Logo Platform', 'default' => null, 'type' => 'image', 'group' => 'Situs'],
 
             // Tampilan Beranda
             'slider_image_1' => ['label' => 'Slider Hero 1', 'default' => null, 'type' => 'image', 'group' => 'Beranda'],
