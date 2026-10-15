@@ -106,6 +106,13 @@
                            {{ old('is_active', $package->is_active ?? true) ? 'checked' : '' }}>
                     <span class="text-sm font-medium text-slate-700">Aktifkan paket</span>
                 </label>
+
+                <label class="flex items-center gap-3">
+                    <input type="checkbox" name="coming_soon" value="1"
+                           class="rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                           {{ old('coming_soon', $package->coming_soon ?? false) ? 'checked' : '' }}>
+                    <span class="text-sm font-medium text-slate-700">Tandai sebagai Coming Soon</span>
+                </label>
             </div>
 
             <div class="flex flex-col gap-3">

@@ -19,7 +19,7 @@ class HomeController extends Controller
     {
         $totalUsers = User::where('role', User::ROLE_USER)->count();
 
-        $packages = Package::active()
+        $packages = Package::query()
             ->orderBy('order')
             ->orderBy('price')
             ->get();

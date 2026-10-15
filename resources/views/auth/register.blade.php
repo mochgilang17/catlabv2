@@ -29,6 +29,10 @@
             <input id="name" type="text" name="name" value="{{ old('name') }}"
                    class="w-full rounded-lg border-2 border-slate-200 px-4 py-3 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-[#1e3c72] focus:outline-none focus:ring-2 focus:ring-[#1e3c72]/10"
                    required autofocus autocomplete="name" placeholder="Nama lengkap Anda">
+            <p class="mt-1.5 flex items-start gap-1.5 text-xs text-amber-600">
+                <x-icon name="exclamation" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>Isi sesuai <strong>nama di KTP</strong>. Nama akan digunakan pada sertifikat &amp; hasil tes.</span>
+            </p>
         </div>
 
         <div>

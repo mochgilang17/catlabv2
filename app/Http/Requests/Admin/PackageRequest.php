@@ -24,12 +24,16 @@ class PackageRequest extends FormRequest
             'category_ids' => ['nullable', 'array'],
             'category_ids.*' => ['integer', 'exists:categories,id'],
             'is_active' => ['nullable', 'boolean'],
+            'coming_soon' => ['nullable', 'boolean'],
             'order' => ['nullable', 'integer', 'min:0'],
         ];
     }
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['is_active' => $this->boolean('is_active')]);
+        $this->merge([
+            'is_active' => $this->boolean('is_active'),
+            'coming_soon' => $this->boolean('coming_soon'),
+        ]);
     }
 }

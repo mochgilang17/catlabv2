@@ -1,9 +1,10 @@
 @php
     $user = auth()->user();
+    $heroImage = setting('slider_image_1');
     $founder = [
-        'photo' => asset('storage/foto/founder.png'),
-        'name' => 'dr. Iskandar Ahmaddien',
-        'role' => 'ASN',
+        'photo' => $heroImage ? asset('storage/' . $heroImage) : asset('storage/foto/founder.png'),
+        'name' => setting('founder_1_name', 'dr. Iskandar Ahmaddien'),
+        'role' => setting('founder_1_title', 'ASN | Dosen'),
     ];
 @endphp
 
@@ -45,11 +46,8 @@
                         <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
                             @guest
                                 <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white bg-sky-500 hover:bg-sky-600 transition-all duration-200 shadow-lg shadow-sky-200 hover:-translate-y-0.5">
-                                    Mulai Tes Gratis (5x)
+                                    Daftar Disini
                                     <x-icon name="arrow-right" class="w-4 h-4" />
-                                </a>
-                                <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 transition-all duration-200 shadow-sm hover:-translate-y-0.5">
-                                    Masuk ke Akun
                                 </a>
                             @else
                                 <a href="{{ $user->isAdmin() ? route('admin.dashboard') : route('user.dashboard') }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-all duration-200 shadow-lg hover:-translate-y-0.5">
@@ -76,16 +74,7 @@
                             <div class="relative w-full h-full bg-white rounded-3xl overflow-hidden shadow-xl shadow-slate-900/10 border border-slate-200">
                                 <img src="{{ $founder['photo'] }}"
                                      class="w-full h-full object-cover object-top"
-                                     alt="{{ $founder['name'] }} - {{ $founder['role'] }}">
-
-                                <!-- Caption Overlay -->
-                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-900/85 via-slate-900/45 to-transparent px-5 pb-4 pt-12">
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-sky-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-                                        {{ $founder['role'] }}
-                                    </span>
-                                    <p class="mt-1.5 text-base font-extrabold text-white leading-tight">{{ $founder['name'] }}</p>
-                                    <p class="text-xs text-slate-200">Founder CATLAB</p>
-                                </div>
+                                     alt="Foto">
                             </div>
                         </div>
 
@@ -232,13 +221,17 @@
                 </p>
             </div>
 
-            <div class="mt-12 grid gap-6 md:grid-cols-3">
+            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @forelse($packages as $package)
-                    @php($featured = $loop->index === 1)
-                    <div class="relative bg-white rounded-3xl p-7 border {{ $featured ? 'border-sky-500 ring-2 ring-sky-400 shadow-xl shadow-sky-100' : 'border-slate-100 shadow-lg' }} flex flex-col justify-between hover:shadow-xl transition-all">
-                        @if($featured)
+                    @php($comingSoon = $package->coming_soon || ! $package->is_active)
+                    <div class="relative bg-white rounded-3xl p-7 border {{ $comingSoon ? 'border-dashed border-slate-200 opacity-90' : 'border-sky-500 ring-2 ring-sky-400 shadow-xl shadow-sky-100' }} flex flex-col justify-between hover:shadow-xl transition-all">
+                        @if($comingSoon)
+                            <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-slate-400 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                                Coming Soon
+                            </span>
+                        @else
                             <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-sky-500 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
-                                Rekomendasi
+                                Tersedia Sekarang
                             </span>
                         @endif
 
@@ -277,13 +270,20 @@
                         </div>
 
                         <div class="mt-8">
-                            <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all {{ $featured ? 'bg-sky-500 hover:bg-sky-600 text-white shadow-md shadow-sky-200' : 'bg-slate-900 hover:bg-slate-800 text-white' }}">
-                                Pilih Paket Ini
-                            </a>
+                            @if($comingSoon)
+                                <button type="button" disabled
+                                        class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 text-slate-400 cursor-not-allowed">
+                                    Segera Hadir
+                                </button>
+                            @else
+                                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all bg-sky-500 hover:bg-sky-600 text-white shadow-md shadow-sky-200">
+                                    Pilih Paket Ini
+                                </a>
+                            @endif
                         </div>
                     </div>
                 @empty
-                    <p class="text-slate-400 text-sm text-center col-span-3">Belum ada paket tersedia.</p>
+                    <p class="text-slate-400 text-sm text-center col-span-full">Belum ada paket tersedia.</p>
                 @endforelse
             </div>
         </section>

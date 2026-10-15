@@ -25,7 +25,11 @@
                     <div class="card flex flex-col p-6">
                         <div class="flex items-start justify-between">
                             <h3 class="font-bold text-navy-900">{{ $package->name }}</h3>
-                            <x-status-badge :status="$package->is_active ? 'active' : 'inactive'" />
+                            @if($package->coming_soon)
+                                <x-status-badge status="pending" label="Coming Soon" />
+                            @else
+                                <x-status-badge :status="$package->is_active ? 'active' : 'inactive'" />
+                            @endif
                         </div>
                         @if($package->description)
                             <p class="mt-2 text-sm text-slate-500">{{ $package->description }}</p>

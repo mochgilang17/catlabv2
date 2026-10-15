@@ -22,6 +22,7 @@ class Package extends Model
         'features',
         'category_ids',
         'is_active',
+        'coming_soon',
         'order',
     ];
 
@@ -34,6 +35,7 @@ class Package extends Model
             'category_ids' => 'array',
             'features' => 'array',
             'is_active' => 'boolean',
+            'coming_soon' => 'boolean',
             'order' => 'integer',
         ];
     }

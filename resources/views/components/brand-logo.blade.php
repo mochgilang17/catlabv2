@@ -1,4 +1,4 @@
-@props(['class' => 'h-14 w-auto', 'variant' => 'dark', 'showText' => true])
+@props(['class' => 'h-20 w-auto', 'variant' => 'dark', 'showText' => true])
 
 @php
     $siteName = setting('site_name', config('catlab.name'));

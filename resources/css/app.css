@@ -122,6 +122,61 @@
     .text-catbn { color: #1e3c72; }
     .border-catbn { border-color: #1e3c72; }
 
+    /* ===== Skin CAT BKN (tampilan ujian) ===== */
+    .bkn-topbar {
+        background: linear-gradient(180deg, #1b4ca1 0%, #163d85 100%);
+    }
+    .bkn-subbar {
+        background-color: #e9eff9;
+    }
+    .bkn-panel {
+        background-color: #ffffff;
+        border: 1px solid #c9d6ea;
+        border-radius: 6px;
+    }
+    .bkn-panel-head {
+        background: linear-gradient(180deg, #f3f7fd 0%, #e6eefb 100%);
+        border-bottom: 1px solid #c9d6ea;
+        color: #14418a;
+    }
+    .bkn-nav-btn {
+        width: 2.25rem;
+        height: 2.25rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        border: 1px solid #c2cfe4;
+        background-color: #ffffff;
+        color: #33415c;
+        transition: all 0.12s ease;
+    }
+    .bkn-nav-btn:hover { background-color: #eef3fb; }
+    .bkn-nav-answered { background-color: #1e5bb8; border-color: #17478f; color: #ffffff; }
+    .bkn-nav-answered:hover { background-color: #1a4fa0; }
+    .bkn-nav-current { background-color: #f5a623; border-color: #d98c0a; color: #ffffff; box-shadow: 0 0 0 2px #f8c76b; }
+    .bkn-nav-flagged { background-color: #e2e8f0; border-color: #94a3b8; color: #475569; position: relative; }
+    .bkn-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        border: 1px solid #d5deee;
+        border-radius: 5px;
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        transition: background-color 0.12s ease, border-color 0.12s ease;
+        background-color: #ffffff;
+    }
+    .bkn-option:hover { background-color: #f4f8ff; border-color: #9db8e0; }
+    .bkn-option-selected { background-color: #e6f0ff; border-color: #1e5bb8; }
+    .bkn-legend-swatch { width: 1.5rem; height: 1.5rem; border-radius: 4px; flex-shrink: 0; }
+    .bkn-footer-nav {
+        background: linear-gradient(180deg, #f5f8fd 0%, #e9eff9 100%);
+        border-top: 1px solid #c9d6ea;
+    }
+
     /* Tabel */
     .table-wrap {
         @apply overflow-x-auto;
@@ -147,5 +202,17 @@
     }
     .scrollbar-thin::-webkit-scrollbar-thumb {
         @apply bg-slate-300 rounded-full;
+    }
+
+    /* Running text / marquee */
+    .marquee {
+        animation: marquee 25s linear infinite;
+    }
+    .marquee:hover {
+        animation-play-state: paused;
+    }
+    @keyframes marquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
     }
 }

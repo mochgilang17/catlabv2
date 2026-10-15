@@ -100,9 +100,9 @@ class Test extends Model
         if (! $deadline) {
             return $this->duration_minutes * 60;
         }
-        // Carbon 3: now()->diffInSeconds($deadline) negatif jika deadline di masa depan.
-        // Gunakan selisih absolut agar konsisten.
-        return max(0, (int) abs(now()->diffInSeconds($deadline)));
+
+        // Sisa detik = deadline - sekarang. Jika deadline sudah lewat, hasilnya 0.
+        return max(0, (int) now()->diffInSeconds($deadline, false));
     }
 
     public function durationFormatted(): string

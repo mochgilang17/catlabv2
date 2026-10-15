@@ -36,10 +36,10 @@
                     <span class="inline-flex items-center gap-1 rounded-full bg-sky-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm mb-3">
                         Founder
                     </span>
-                    <h3 class="text-2xl font-extrabold text-slate-900">dr. Iskandar Ahmaddien</h3>
-                    <p class="text-sm font-semibold text-sky-600 mt-1">Kepala BPS Kabupaten Nunukan</p>
+                    <h3 class="text-2xl font-extrabold text-slate-900">Dr. Iskandar Ahmaddien, S.ST., S.E., S.H.,M.M.</h3>
+                    <p class="text-sm font-semibold text-sky-600 mt-1">ASN | Dosen | Founder</p>
                     <p class="mt-4 text-sm text-slate-600 leading-relaxed max-w-3xl">
-                        Dr. Iskandar Ahmaddien merupakan Kepala Badan Pusat Statistik Kabupaten Nunukan sejak November 2023. Berlatar belakang pendidikan di bidang statistika, ekonomi, hukum, manajemen, dan administrasi publik. Berpengalaman dalam kepemimpinan organisasi, pengelolaan data statistik, pengadaan barang dan jasa, serta pengembangan sumber daya manusia. Beliau juga aktif dalam kegiatan akademik dan publikasi ilmiah, serta berkomitmen mendorong tata kelola statistik yang profesional, inovatif, dan berorientasi pada pelayanan publik.
+                        Dr. Iskandar Ahmaddien merupakan seorang ASN yang menjabat sebagai Kepala Badan Pusat Statistik Kabupaten Nunukan sejak November 2023. Berlatar belakang pendidikan di bidang statistika, ekonomi, hukum, manajemen, dan administrasi publik. Berpengalaman dalam kepemimpinan organisasi, pengelolaan data statistik, pengadaan barang dan jasa, serta pengembangan sumber daya manusia. Beliau juga aktif dalam kegiatan akademik dan publikasi ilmiah, serta berkomitmen mendorong tata kelola statistik yang profesional, inovatif, dan berorientasi pada pelayanan publik.
                     </p>
                     <a href="https://www.linkedin.com/in/dr-iskandar-ahmaddien-435192194/" target="_blank" rel="noopener"
                        class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-sky-700 bg-sky-100 hover:bg-sky-200 transition-all">
@@ -79,7 +79,7 @@
                     <h3 class="text-xl font-bold text-slate-900">Moch. Gilang Elang Perkasa, S.T.</h3>
                     <p class="text-sm font-semibold text-sky-600 mt-1">Web Developer | Mobile Developer | IoT Engineer</p>
                     <p class="mt-4 text-sm text-slate-600 leading-relaxed">
-                        Lulusan S1 Teknik Komputer Universitas Borneo Tarakan (2026) yang berfokus pada pengembangan perangkat lunak serta sistem informasi berbasis <i>web</i> dan <i>mobile</i>. Beberapa proyek yang telah dikembangkan meliputi sistem pemantau kualitas air dan penyaluran nutrisi hidroponik terintegrasi <i>IoT (Internet of Things)</i>, serta pengembangan aplikasi kesehatan berbasis Sistem Pendukung Keputusan (SPK) seperti SiTensi dan PRIMA.
+                        Lulusan S1 Teknik Komputer Universitas Borneo Tarakan (2026) yang berfokus pada pengembangan perangkat lunak serta sistem informasi berbasis <i>web</i> dan <i>mobile</i>. Beberapa proyek yang telah dikembangkan meliputi sistem pemantau kualitas air dan penyaluran nutrisi hidroponik terintegrasi <i>IoT (Internet of Things)</i>, serta pengembangan aplikasi kesehatan berbasis Sistem Pendukung Keputusan (SPK) seperti Si-Tensi dan PRIMA.
                     </p>
                     <a href="https://www.linkedin.com/in/lang17" target="_blank" rel="noopener"
                        class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-sky-700 bg-sky-100 hover:bg-sky-200 transition-all">
