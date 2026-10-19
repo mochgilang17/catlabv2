@@ -45,5 +45,7 @@
         <a href="{{ route('home') }}" class="mt-6 text-sm text-white/80 hover:text-white">&larr; Kembali ke beranda</a>
         <p class="mt-4 text-xs text-white/60">&copy; {{ date('Y') }} {{ setting('site_name', config('catlab.name')) }}. All rights reserved.</p>
     </div>
+
+    <x-whatsapp-button />
 </body>
 </html>

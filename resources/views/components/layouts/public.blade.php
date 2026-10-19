@@ -22,6 +22,7 @@
 </head>
 <body class="font-sans antialiased bg-white text-slate-800 overflow-x-hidden">
     {{ $slot }}
+    <x-whatsapp-button />
     @stack('scripts')
 </body>
 </html>
