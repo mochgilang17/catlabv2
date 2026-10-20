@@ -43,6 +43,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Verifikasi Email
+    |--------------------------------------------------------------------------
+    | Set false untuk menonaktifkan kewajiban verifikasi email (mis. sebelum
+    | SMTP dikonfigurasi). User bisa langsung memakai aplikasi setelah daftar.
+    |*/
+    'email_verification' => (bool) env('EMAIL_VERIFICATION_ENABLED', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Midtrans Payment Gateway
     |--------------------------------------------------------------------------
     | Set enabled ke true jika kredensial sudah siap digunakan.

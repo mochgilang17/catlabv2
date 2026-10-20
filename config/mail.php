@@ -96,7 +96,12 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        // Prioritas: MAIL_FROM_ADDRESS -> MAIL_USERNAME -> noreply@host aplikasi.
+        // Menggunakan '?:' karena env() mengembalikan string kosong bila key ada
+        // tapi nilainya kosong (default tidak dipakai pada kasus itu).
+        'address' => env('MAIL_FROM_ADDRESS')
+            ?: env('MAIL_USERNAME')
+            ?: 'noreply@'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 

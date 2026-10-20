@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -48,7 +49,25 @@ class RegisteredUserController extends Controller
             'is_active' => true,
         ]);
 
-        event(new Registered($user));
+        // Kirim email verifikasi hanya bila fitur verifikasi email aktif
+        // dan SMTP sudah dikonfigurasi. Jangan pernah menggagalkan pendaftaran.
+        $verificationActive = (bool) config('catlab.email_verification', true);
+        $smtpReady = (bool) config('mail.mailers.smtp.username') && (bool) config('mail.mailers.smtp.password');
+
+        if (! $verificationActive) {
+            // Verifikasi email dimatikan: akun langsung dianggap terverifikasi.
+            $user->forceFill(['email_verified_at' => now()])->save();
+        } elseif (! $smtpReady) {
+            Log::warning('Email verifikasi tidak dikirim: MAIL_USERNAME/MAIL_PASSWORD belum diisi di .env');
+            session()->flash('error', 'Akun berhasil dibuat, tetapi pengiriman email belum dikonfigurasi (MAIL_USERNAME/MAIL_PASSWORD di .env). Hubungi admin atau gunakan tombol "Kirim Ulang Email Verifikasi" setelah konfigurasi selesai.');
+        } else {
+            try {
+                event(new Registered($user));
+            } catch (\Throwable $e) {
+                Log::error('Gagal mengirim email verifikasi: '.$e->getMessage());
+                session()->flash('error', 'Akun berhasil dibuat, tetapi email verifikasi gagal dikirim. Silakan gunakan tombol "Kirim Ulang Email Verifikasi".');
+            }
+        }
 
         Auth::login($user);
 
