@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_ADMIN,
                 'is_active' => true,
+                'email_verified_at' => now(),
                 'free_quota' => 0,
                 'free_quota_used' => 0,
             ]
@@ -41,6 +42,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_USER,
                 'is_active' => true,
+                'email_verified_at' => now(),
                 'free_quota' => 5,
                 'free_quota_used' => 0,
             ]

@@ -83,6 +83,11 @@
             <x-icon name="users" class="h-5 w-5" />
             DAFTAR AKUN
         </button>
+
+        <p class="text-center text-xs leading-relaxed text-slate-500">
+            Setelah mendaftar, kami akan mengirim tautan verifikasi ke email Anda.
+            Pastikan alamat email aktif sebelum melanjutkan.
+        </p>
     </form>
 
     <div class="relative my-6 text-center">

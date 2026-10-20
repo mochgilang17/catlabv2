@@ -21,7 +21,7 @@ Route::post('/webhook/midtrans', [User\TransactionController::class, 'webhook'])
 | Area User (role: user)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'active'])
+Route::middleware(['auth', 'active', 'verified'])
     ->prefix('app')
     ->name('user.')
     ->group(function () {
