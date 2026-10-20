@@ -21,7 +21,7 @@
                         </span>
                     @endif
                     <div>
-                        <h1 class="text-lg font-bold leading-tight">{{ $siteName }} v2.0</h1>
+                        <h1 class="text-lg font-bold leading-tight">{{ $siteName }}</h1>
                         <p class="text-xs text-white/80">Platform Latihan & Tryout CAT CPNS</p>
                     </div>
                 </a>
