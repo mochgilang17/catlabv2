@@ -22,6 +22,10 @@ class Transaction extends Model
         'package_name',
         'amount',
         'payment_method',
+        'midtrans_order_id',
+        'midtrans_snap_token',
+        'midtrans_payment_type',
+        'midtrans_response',
         'status',
         'paid_at',
         'expires_at',
@@ -34,6 +38,7 @@ class Transaction extends Model
             'amount' => 'decimal:2',
             'paid_at' => 'datetime',
             'expires_at' => 'datetime',
+            'midtrans_response' => 'array',
         ];
     }
 

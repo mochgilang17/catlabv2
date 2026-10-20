@@ -37,20 +37,39 @@
             {{-- Metode Pembayaran --}}
             <form method="POST" action="{{ route('user.transactions.store', $package) }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 @csrf
-                <h3 class="mb-4 font-bold text-[#1e3c72]">Metode Pembayaran</h3>
-                <div class="space-y-2.5">
-                    @foreach($paymentMethods as $key => $label)
-                        <label class="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-slate-200 px-4 py-3 transition-colors hover:bg-slate-50 has-[:checked]:border-[#1e3c72] has-[:checked]:bg-blue-50">
-                            <input type="radio" name="payment_method" value="{{ $key }}" required
-                                   class="border-slate-300 text-[#1e3c72] focus:ring-[#1e3c72]"
-                                   {{ $loop->first ? 'checked' : '' }}>
-                            <span class="text-sm font-semibold text-slate-700">{{ $label }}</span>
-                        </label>
-                    @endforeach
-                </div>
+
+                <h3 class="mb-1 font-bold text-[#1e3c72]">Metode Pembayaran</h3>
+
+                @if($midtransEnabled)
+                    <p class="mb-4 text-sm text-slate-500">Pilih metode pembayaran yang tersedia di bawah ini.</p>
+                    <div class="space-y-2.5">
+                        @foreach($paymentMethods as $key => $label)
+                            <label class="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-slate-200 px-4 py-3 transition-colors hover:bg-slate-50 has-[:checked]:border-[#1e3c72] has-[:checked]:bg-blue-50">
+                                <input type="radio" name="payment_method" value="{{ $key }}" required
+                                       class="border-slate-300 text-[#1e3c72] focus:ring-[#1e3c72]"
+                                       {{ $loop->first ? 'checked' : '' }}>
+                                <span class="text-sm font-semibold text-slate-700">{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                @else
+                    {{-- Payment gateway belum aktif — tampil info & input hidden --}}
+                    <input type="hidden" name="payment_method" value="midtrans">
+                    <div class="mt-3 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4">
+                        <x-icon name="information-circle" class="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                        <div>
+                            <p class="text-sm font-semibold text-amber-800">Payment Gateway Segera Hadir</p>
+                            <p class="mt-1 text-sm text-amber-700">
+                                Sistem pembayaran online sedang disiapkan. Lanjutkan proses ini &mdash;
+                                pembayaran akan dikonfirmasi secara manual oleh tim kami, atau kamu bisa
+                                menghubungi kami via WhatsApp untuk konfirmasi lebih cepat.
+                            </p>
+                        </div>
+                    </div>
+                @endif
 
                 @error('payment_method')
-                    <p class="form-error">{{ $message }}</p>
+                    <p class="form-error mt-2">{{ $message }}</p>
                 @enderror
 
                 <div class="mt-6 flex justify-end gap-3">

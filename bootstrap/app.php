@@ -26,6 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'active' => EnsureUserIsActive::class,
         ]);
+
+        // Kecualikan webhook payment gateway dari proteksi CSRF
+        $middleware->validateCsrfTokens(except: [
+            'webhook/midtrans',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/tentang-kami', [HomeController::class, 'about'])->name('about');
 
+// Webhook Midtrans (diakses langsung oleh server Midtrans, tanpa middleware auth/csrf)
+Route::post('/webhook/midtrans', [User\TransactionController::class, 'webhook'])->name('webhook.midtrans');
+
 /*
 |--------------------------------------------------------------------------
 | Area User (role: user)

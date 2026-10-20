@@ -5,17 +5,20 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Package;
 use App\Models\Transaction;
+use App\Services\MidtransService;
 use App\Services\TransactionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 use RuntimeException;
 
 class TransactionController extends Controller
 {
-    public function __construct(private readonly TransactionService $transactions)
-    {
-    }
+    public function __construct(
+        private readonly TransactionService $transactions,
+        private readonly MidtransService $midtrans,
+    ) {}
 
     /**
      * Riwayat pembelian user.
@@ -45,8 +48,9 @@ class TransactionController extends Controller
         }
 
         $paymentMethods = config('catlab.payment_methods', []);
+        $midtransEnabled = $this->midtrans->isEnabled();
 
-        return view('user.transactions.create', compact('package', 'paymentMethods'));
+        return view('user.transactions.create', compact('package', 'paymentMethods', 'midtransEnabled'));
     }
 
     /**
@@ -60,6 +64,15 @@ class TransactionController extends Controller
 
         try {
             $transaction = $this->transactions->create($request->user(), $package, $validated['payment_method']);
+
+            if ($this->midtrans->isEnabled()) {
+                $snapToken = $this->midtrans->getSnapToken($transaction, $request->user());
+
+                $transaction->update([
+                    'midtrans_order_id' => $transaction->invoice_number,
+                    'midtrans_snap_token' => $snapToken,
+                ]);
+            }
         } catch (RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -68,7 +81,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * Detail transaksi + halaman pembayaran (simulasi).
+     * Detail transaksi + halaman pembayaran.
      */
     public function show(Request $request, Transaction $transaction): View
     {
@@ -77,15 +90,22 @@ class TransactionController extends Controller
         return view('user.transactions.show', [
             'transaction' => $transaction,
             'paymentMethods' => config('catlab.payment_methods', []),
+            'midtransEnabled' => $this->midtrans->isEnabled(),
+            'midtransClientKey' => $this->midtrans->clientKey(),
         ]);
     }
 
     /**
-     * Simulasi pembayaran berhasil (dev/manual). Produksi: ganti dengan callback gateway.
+     * Simulasi pembayaran berhasil (hanya aktif saat Midtrans disabled).
+     * Saat Midtrans aktif, pembayaran diproses lewat Snap popup + webhook.
      */
     public function pay(Request $request, Transaction $transaction): RedirectResponse
     {
         $this->authorize('view', $transaction);
+
+        if ($this->midtrans->isEnabled()) {
+            return back()->with('error', 'Gunakan tombol Bayar via Midtrans untuk pembayaran.');
+        }
 
         try {
             $this->transactions->markAsPaid($transaction);
@@ -95,6 +115,49 @@ class TransactionController extends Controller
 
         return redirect()->route('user.transactions.show', $transaction)
             ->with('success', 'Pembayaran berhasil. Kuota tes telah ditambahkan ke akun Anda.');
+    }
+
+    /**
+     * Webhook / notification handler dari Midtrans.
+     * URL: POST /webhook/midtrans (tanpa auth, tanpa CSRF).
+     */
+    public function webhook(Request $request): Response
+    {
+        if (! $this->midtrans->isEnabled()) {
+            return response('Payment gateway tidak aktif.', 503);
+        }
+
+        $payload = $request->all();
+        $orderId = $payload['order_id'] ?? null;
+
+        if (! $orderId) {
+            return response('order_id tidak ditemukan.', 400);
+        }
+
+        $transaction = Transaction::where('midtrans_order_id', $orderId)->first();
+
+        if (! $transaction) {
+            return response('Transaksi tidak ditemukan.', 404);
+        }
+
+        try {
+            $status = $this->midtrans->handleNotification($payload);
+
+            $transaction->update([
+                'midtrans_payment_type' => $payload['payment_type'] ?? null,
+                'midtrans_response' => $payload,
+            ]);
+
+            if ($status === 'success') {
+                $this->transactions->markAsPaid($transaction);
+            } elseif (in_array($status, ['failed', 'expired'])) {
+                $this->transactions->markAsFailed($transaction, "Midtrans: $status");
+            }
+        } catch (RuntimeException $e) {
+            return response('Error: '.$e->getMessage(), 500);
+        }
+
+        return response('OK', 200);
     }
 
     /**

@@ -31,6 +31,7 @@ return [
     |--------------------------------------------------------------------------
     */
     'payment_methods' => [
+        'midtrans' => 'Midtrans (Online)',
         'transfer_bank' => 'Transfer Bank',
         'qris' => 'QRIS',
         'ewallet' => 'E-Wallet',
@@ -39,4 +40,19 @@ return [
 
     // Batas waktu pembayaran (menit) sebelum transaksi expired
     'payment_expiry_minutes' => (int) env('CATLAB_PAYMENT_EXPIRY', 1440),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Midtrans Payment Gateway
+    |--------------------------------------------------------------------------
+    | Set enabled ke true jika kredensial sudah siap digunakan.
+    |*/
+    'midtrans' => [
+        'enabled' => (bool) env('MIDTRANS_ENABLED', false),
+        'server_key' => env('MIDTRANS_SERVER_KEY', ''),
+        'client_key' => env('MIDTRANS_CLIENT_KEY', ''),
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+        'is_sanitized' => true,
+        'is_3ds' => true,
+    ],
 ];
