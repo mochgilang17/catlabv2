@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -61,10 +62,22 @@ class UserController extends Controller
     public function store(UserRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $data['password'] = Hash::make($data['password'] ?? 'password');
+
+        // Jangan pernah memakai password default yang bisa ditebak.
+        if (empty($data['password'])) {
+            throw ValidationException::withMessages([
+                'password' => 'Password wajib diisi (minimal 8 karakter).',
+            ]);
+        }
+
+        $data['password'] = Hash::make($data['password']);
         $data['free_quota'] = (int) setting('free_quota', config('catlab.free_quota', 5));
 
-        User::create($data);
+        $user = User::create($data);
+
+        // Akun yang dibuat langsung oleh admin dianggap sudah terverifikasi,
+        // karena admin yang menjamin keberadaan alamat email tersebut.
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         return redirect()->route('admin.users.index')->with('success', 'User berhasil ditambahkan.');
     }

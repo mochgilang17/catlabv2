@@ -44,6 +44,8 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            // Batas kedua per email: mencegah brute-force walau IP dipalsukan.
+            RateLimiter::hit($this->emailThrottleKey(), 3600);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -60,36 +62,55 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear($this->emailThrottleKey());
     }
 
     /**
      * Ensure the login request is not rate limited.
      *
+     * Dua lapis pembatas:
+     *  1. per kombinasi email + IP  -> 5 percobaan
+     *  2. per email (tanpa IP)      -> 20 percobaan / jam
+     * Lapis kedua membuat brute-force tetap terbatas walaupun penyerang
+     * memalsukan header X-Forwarded-For.
+     *
      * @throws ValidationException
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
-            return;
+        foreach ([$this->throttleKey(), $this->emailThrottleKey()] as $key) {
+            $maxAttempts = $key === $this->throttleKey() ? 5 : 20;
+
+            if (! RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+                continue;
+            }
+
+            event(new Lockout($this));
+
+            $seconds = RateLimiter::availableIn($key);
+
+            throw ValidationException::withMessages([
+                'email' => trans('auth.throttle', [
+                    'seconds' => $seconds,
+                    'minutes' => ceil($seconds / 60),
+                ]),
+            ]);
         }
-
-        event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
     }
 
     /**
-     * Get the rate limiting throttle key for the request.
+     * Rate limiting throttle key for the request.
      */
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+    }
+
+    /**
+     * Kunci pembatas global per email (tanpa IP).
+     */
+    public function emailThrottleKey(): string
+    {
+        return 'login-email:'.Str::transliterate(Str::lower($this->string('email')));
     }
 }

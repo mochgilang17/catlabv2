@@ -23,8 +23,10 @@ Route::post('/webhook/midtrans', [User\TransactionController::class, 'webhook'])
 */
 // Verifikasi email hanya diwajibkan bila diaktifkan di config
 // (config/catlab.php -> email_verification / EMAIL_VERIFICATION_ENABLED).
+$verificationEnabled = (bool) config('catlab.email_verification', true);
+
 $userMiddleware = ['auth', 'active'];
-if (config('catlab.email_verification', true)) {
+if ($verificationEnabled) {
     $userMiddleware[] = 'verified';
 }
 
@@ -65,7 +67,13 @@ Route::middleware($userMiddleware)
 | Area Admin (role: admin)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'admin'])
+// Admin juga wajib sudah verifikasi email (bila fitur verifikasi aktif).
+$adminMiddleware = ['auth', 'admin'];
+if ($verificationEnabled) {
+    $adminMiddleware[] = 'verified';
+}
+
+Route::middleware($adminMiddleware)
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

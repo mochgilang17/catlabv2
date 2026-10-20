@@ -144,7 +144,8 @@ class TestController extends Controller
         $this->authorize('update', $test);
 
         if ($test->isInProgress()) {
-            $this->tests->finishTest($test);
+            // Jika waktu sudah habis, tandai sebagai expired (bukan completed).
+            $this->tests->finishTest($test, auto: $test->remainingSeconds() <= 0);
         }
 
         return redirect()->route('user.tests.result', $test);

@@ -160,6 +160,14 @@ class TestService
             throw new RuntimeException('Sesi tes ini sudah selesai.');
         }
 
+        // Batas waktu ditegakkan di server: jangan hanya mengandalkan timer
+        // di browser. Jika waktu habis, tes langsung diselesaikan otomatis.
+        if ($test->remainingSeconds() <= 0) {
+            $this->finishTest($test, auto: true);
+
+            throw new RuntimeException('Waktu pengerjaan telah habis. Tes diselesaikan otomatis.');
+        }
+
         $testQuestion = TestQuestion::where('test_id', $test->id)
             ->whereKey($testQuestionId)
             ->firstOrFail();
