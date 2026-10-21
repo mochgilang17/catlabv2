@@ -1,16 +1,23 @@
 # ===========================================================================
 # .htaccess ROOT untuk Hostinger Shared Hosting (Git deploy)
 # ---------------------------------------------------------------------------
-# Karena Git deploy Hostinger menarik seluruh repo ke public_html, file ini
-# berada di root public_html. Tugasnya: arahkan SEMUA request ke folder
-# public/ (front controller Laravel berada di public/index.php).
+# Git deploy Hostinger menarik seluruh repo ke public_html, jadi file ini
+# berada di root public_html. Tugasnya mengarahkan SEMUA request ke folder
+# public/ (front controller Laravel ada di public/index.php) dan menutup
+# akses ke file-file sensitif yang ikut ter-deploy.
 #
-# CATATAN: file ini HANYA untuk produksi Hostinger. Di dev lokal (php artisan
-# serve) file ini diabaikan, jadi aman ikut ter-commit.
+# File ini diabaikan oleh `php artisan serve`, jadi aman ikut ter-commit.
 # ===========================================================================
+
+Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Jangan pernah melayani folder/file tersembunyi (.env, .git, .htaccess).
+    # Pengecualian: /.well-known/ dipakai untuk validasi SSL (Let's Encrypt).
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule (^|/)\. - [F,L]
 
     # Jika request sudah menuju folder public/, biarkan lewat.
     RewriteCond %{REQUEST_URI} ^/public/
@@ -20,7 +27,13 @@
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
 
-# Blokir akses langsung ke file sensitif (andai request lolos rewrite).
-<FilesMatch "^\.env">
-    Require all denied
-</FilesMatch>
+# Blokir akses langsung ke file sensitif (jika rewrite tidak aktif).
+<IfModule mod_authz_core.c>
+    <FilesMatch "^\.env">
+        Require all denied
+    </FilesMatch>
+
+    <FilesMatch "^(composer\.(json|lock)|artisan|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|tailwind\.config\.js|postcss\.config\.js|AGENTS\.md|README\.md|DEPLOY.*\.md)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>

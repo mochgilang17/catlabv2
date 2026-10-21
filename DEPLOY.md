@@ -4,9 +4,10 @@ Panduan ini untuk **Hostinger Shared / Web Hosting** dengan fitur **Git Deploy**
 Setelah setup selesai, update ke depan cukup: **push ke GitHub → klik Deploy di hPanel**. Tidak ada upload manual.
 
 > Repo ini sudah disiapkan untuk skenario ini:
-> - `.htaccess` di root → mengarahkan semua request ke folder `public/`.
+> - `.htaccess` di root → mengarahkan semua request ke folder `public/` dan menutup akses file sensitif.
 > - `public/index.php` → deteksi otomatis (aman di lokal & di Hostinger).
 > - `.env.production.example` → template konfigurasi produksi.
+> - `public/build` → aset CSS/JS sudah dibuild dan **ikut Git**, jadi server tidak perlu Node.js.
 
 ---
 
@@ -117,7 +118,24 @@ nano .env          # edit dengan editor nano, atau gunakan File Manager hPanel
    - `DB_DATABASE=u123456_catlab`
    - `DB_USERNAME=u123456_catlab`
    - `DB_PASSWORD=passworddatabase`
-   - (opsional) `MAIL_*` bila mau fitur email.
+   - `MAIL_USERNAME` + `MAIL_PASSWORD` (lihat peringatan di bawah)
+
+> ⚠️ **WAJIB dibaca:** aplikasi ini mewajibkan verifikasi email
+> (`EMAIL_VERIFICATION_ENABLED=true`). Kalau `MAIL_MAILER` masih `log` atau
+> kredensial SMTP kosong, user baru **tidak akan pernah** menerima tautan
+> verifikasi dan **tidak bisa masuk** ke `/app`.
+>
+> Pilihan:
+> - **Disarankan:** isi SMTP Gmail (`MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`,
+>   `MAIL_ENCRYPTION=tls`, `MAIL_USERNAME` = alamat Gmail, `MAIL_PASSWORD` =
+>   App Password 16 karakter dari https://myaccount.google.com/apppasswords).
+> - **Sementara:** set `EMAIL_VERIFICATION_ENABLED=false` agar user langsung aktif,
+>   lalu ubah ke `true` setelah SMTP siap.
+>
+> Setelah mengisi, tes pengiriman dari server:
+> ```bash
+> php scripts/test-mail.php alamat-tujuan@gmail.com
+> ```
 
 ### Generate APP_KEY
 Jalankan di SSH:
@@ -159,6 +177,12 @@ php composer-setup.php --install-dir=~/bin --filename=composer
 > COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader
 > ```
 
+> **Kalau paket Hostinger-mu tidak punya SSH/Terminal:**
+> 1. Di lokal jalankan `composer install --no-dev --optimize-autoloader`, lalu zip folder `vendor/` dan upload ke `public_html/vendor/` lewat File Manager.
+> 2. Import database lewat **phpMyAdmin** (hPanel → Databases → phpMyAdmin): buat database, lalu import file `.sql` hasil `php artisan migrate --seed` dari lokal.
+> 3. Untuk `public/storage`, upload isi `storage/app/public/` ke folder `public/storage/` (atau minta support mengaktifkan `storage:link`).
+> 4. Setelah semua siap, buka domainnya — aplikasi langsung jalan tanpa perlu perintah artisan.
+
 ---
 
 ## 7. Storage Link & Build Aset
@@ -177,22 +201,17 @@ Ini membuat `public/storage` → `storage/app/public`.
 > Bila masih gagal juga, hubungi support Hostinger untuk mengaktifkan fungsi symlink.
 
 ### Build aset frontend (CSS/JS)
-Repo **tidak** menyertakan `public/build` (di-`.gitignore`). Kamu punya 2 pilihan:
+Repo **sudah menyertakan** `public/build` dan ikut Git, jadi di server **tidak perlu Node.js**.
 
-**Opsi A — build di server (kalau Node.js tersedia):**
-```bash
-cd ~/public_html
-npm ci
-npm run build
-```
-
-**Opsi B — build di lokal lalu upload (lebih aman di shared hosting):**
-Di komputermu:
+Kalau nanti kamu mengubah CSS/JS, build ulang **di lokal** lalu commit:
 ```bash
 npm ci && npm run build
+git add public/build
+git commit -m "build: perbarui aset"
+git push origin main
 ```
-Lalu upload isi folder `public/build/` ke `public_html/public/build/` via File Manager/FTP.
-> Upload `public/build` **cukup dilakukan ulang saat ada perubahan CSS/JS** — tidak tiap deploy.
+Setelah itu klik **Deploy** di hPanel.
+> Jangan lupa commit `public/build` — kalau tidak, tampilan di server akan polos (tanpa CSS).
 
 ### Optimasi cache (jalankan setelah semua beres)
 ```bash
@@ -243,7 +262,7 @@ Setelah setup awal beres, update jadi mudah:
    php artisan migrate --force        # hanya jika ada migrasi baru
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
-   - Kalau ada perubahan **CSS/JS** → `npm ci && npm run build` (atau upload ulang `public/build`).
+   - Kalau ada perubahan **CSS/JS** → `npm ci && npm run build`, commit `public/build`, lalu push & Deploy.
    - Kalau ada perubahan **composer.json** → `composer install --no-dev --optimize-autoloader`.
 
 > Tips: simpan langkah-langkah SSH ini sebagai 1 skrip `deploy.sh` di server agar tinggal `bash deploy.sh`.
@@ -258,7 +277,8 @@ Setelah setup awal beres, update jadi mudah:
 | **500 Internal Server Error** | `APP_KEY` kosong atau `.env` salah | `php artisan key:generate`; cek `DB_*` di `.env` |
 | Halaman putih / error 500 tanpa detail | `APP_DEBUG=false` menyembunyikan error | Sementara set `APP_DEBUG=true`, lihat error, lalu kembalikan ke `false` |
 | **"Class not found"** | `vendor/` tidak ter-install | Jalankan `composer install --no-dev --optimize-autoloader` |
-| Aset CSS/JS tidak muncul (halaman polos) | `public/build` belum ada | Jalankan `npm run build` (server) atau upload `public/build` |
+| Aset CSS/JS tidak muncul (halaman polos) | `public/build` tidak ikut ter-deploy | Pastikan `public/build` ter-commit, build ulang di lokal, lalu Deploy |
+| User baru tidak bisa masuk / tidak dapat email | SMTP belum diisi padahal verifikasi email wajib | Isi `MAIL_*` Gmail App Password, atau set `EMAIL_VERIFICATION_ENABLED=false` sementara |
 | Gambar upload tidak tampil | symlink storage belum dibuat | `php artisan storage:link` atau buat symlink manual (langkah 7) |
 | **404 di semua halaman selain home** | mod_rewrite / `.htaccess` tidak aktif | Pastikan `.htaccess` ada; hubungi support bila mod_rewrite mati |
 | Perubahan `.env` tidak berefek | config ter-cache | `php artisan config:clear && php artisan config:cache` |
@@ -288,6 +308,6 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 > └── public/               ← document root sebenarnya
 >     ├── index.php         ← front controller (path-adaptive)
 >     ├── .htaccess
->     ├── build/            ← hasil npm run build (TIDAK dari Git)
+>     ├── build/            ← hasil npm run build (IKUT Git)
 >     └── storage/          ← symlink ke ../storage/app/public
 > ```

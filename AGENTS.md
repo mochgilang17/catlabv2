@@ -30,7 +30,7 @@ php artisan test                  # jalankan PHPUnit
 php artisan test --filter=NamaTest
 ```
 
-> **Penting:** `public/build` di-`gitignore`. Selalu jalankan `npm run build` (atau `npm run dev`) setelah mengubah CSS/JS, atau aset tidak akan muncul.
+> **Penting:** `public/build` **ikut di-commit** (khusus agar Git Deploy Hostinger langsung punya aset tanpa Node.js). Setelah mengubah CSS/JS, jalankan `npm run build` lalu commit folder `public/build`.
 
 ## 3. Akun Default (hasil seeder)
 
@@ -188,9 +188,9 @@ ExamSet ──< ExamSetQuestion ──> Question  (pivot: paket soal tetap)
 
 ## 11. Catatan Repo
 
-- `.kilo/worktrees/` — git worktree lokal untuk pengembangan paralel; jangan diedit langsung.
-- `compile_home.php` — skrip dev untuk mengkonversi `home.blade.php` ke PHP (debugging). Tidak dipakai di produksi.
-- `index.html` — sisa/legacy di root; halaman riil ada di `resources/views`.
+- File legacy (`compile_home.php`, `index.html` root, layout Breeze lama) sudah dihapus. Halaman riil ada di `resources/views`.
+- `public/build` ikut Git (aset siap pakai untuk Hostinger tanpa Node.js). Jalankan `npm run build` lalu commit setelah mengubah CSS/JS.
+- Template env: `.env.example` (lokal), `.env.production.example` (Hostinger), `.env.tunnel.example` (Cloudflare Tunnel). Panduan deploy ada di `DEPLOY.md` & `DEPLOY-TUNNEL.md`.
 - Database default di `.env.example` = `sqlite`, tapi `.env` lokal memakai `mysql` (database `catlab`). Konfirmasi `.env` sebelum migrasi.
 - **Tidak ada** `AGENTS.md`/`CLAUDE.md` lain sebelumnya; file ini adalah sumber tunggal panduan agent.
 
@@ -198,7 +198,7 @@ ExamSet ──< ExamSetQuestion ──> Question  (pivot: paket soal tetap)
 
 - [ ] `./vendor/bin/pint` dijalankan (tidak ada error format).
 - [ ] `php artisan test` lulus (atau jelaskan bila ada test yang gagal & mengapa).
-- [ ] `npm run build` bila mengubah CSS/JS (aset tidak ter-commit, harus dibuild).
+- [ ] `npm run build` + commit `public/build` bila mengubah CSS/JS.
 - [ ] Rute baru punya middleware & otorisasi yang benar.
 - [ ] Operasi kuota/pembayaran tetap idempotent & memakai locking.
 - [ ] Kunci jawaban tidak bocor ke frontend saat tes berlangsung.
