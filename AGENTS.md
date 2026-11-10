@@ -18,6 +18,7 @@ Panduan ini ditulis untuk AI agent (dan developer) yang bekerja di repo ini. Bac
 php artisan migrate --seed        # setup DB + data contoh
 php artisan storage:link          # symlink storage untuk upload logo/gambar
 php artisan serve                 # jalankan server (http://127.0.0.1:8000)
+php artisan serve:public          # server + Cloudflare Tunnel → link publik (untuk testing atasan)
 
 # Frontend (Vite)
 npm install
@@ -203,3 +204,36 @@ ExamSet ──< ExamSetQuestion ──> Question  (pivot: paket soal tetap)
 - [ ] Operasi kuota/pembayaran tetap idempotent & memakai locking.
 - [ ] Kunci jawaban tidak bocor ke frontend saat tes berlangsung.
 - [ ] Teks UI & komentar konsisten berbahasa Indonesia.
+
+## 13. Testing Publik Lokal via Cloudflare Tunnel (`serve:public`)
+
+Untuk menampilkan aplikasi lokal ke internet (agar atasan/tester bisa coba tanpa deploy):
+
+```bash
+php artisan serve:public
+```
+
+Command ini otomatis menjalankan **server Laravel** + **Cloudflare Tunnel** sekaligus dan mencetak URL publik `https://*.trycloudflare.com`.
+
+**Cara kerja:**
+- Mendeteksi `cloudflared` di PATH; bila tidak ada, **mengunduh otomatis** ke `tools/cloudflared.exe` (folder `tools/` sudah di-`.gitignore`, jangan di-commit).
+- Server berjalan di `APP_URL` default (127.0.0.1:8001). Bila perlu ganti: `--host=... --port=...`.
+- Tunnel menghubungkan server lokal ke URL publik acak tiap sesi (URL berubah setiap kali command dijalankan ulang).
+- Tekan **Ctrl+C** untuk menghentikan kedua proses.
+
+**Opsi:**
+- `--no-serve` — hanya jalankan tunnel (berguna jika `php artisan serve` sudah jalan di terminal lain).
+- `--port=8000` — ganti port server.
+
+**Catatan:**
+- Tunnel ini pakai **free quick tunnel** (tanpa akun Cloudflare): tidak ada uptime guarantee, subject to ToS. Cukup untuk demo/review, **bukan** untuk produksi.
+- URL berakhir `*.trycloudflare.com` dan **berubah setiap kali command dijalankan ulang** — ini batasan Cloudflare, tidak bisa diganti tanpa punya domain sendiri.
+- URL butuh ~10 detik setelah command jalan sebelum benar-benar reachable.
+- URL terakhir disimpan di `storage/app/public-tunnel-url.txt` (dihapus otomatis saat command berhenti).
+- Bila ingin install `cloudflared` permanen ke sistem (tidak perlu unduh per-project): `winget install --id Cloudflare.cloudflared`.
+
+**Bila ingin URL dengan domain sendiri** (mis. `https://demo.domainanda.com`):
+1. Beli domain (`.my.id` paling murah ~Rp 20rb/tahun).
+2. Daftar Cloudflare (gratis) & pindahkan DNS domain ke Cloudflare.
+3. Login `cloudflared tunnel login` → buat named tunnel → arahkan subdomain ke tunnel.
+   Dokumentasi resmi: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps

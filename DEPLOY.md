@@ -22,6 +22,7 @@ Setelah setup selesai, update ke depan cukup: **push ke GitHub → klik Deploy d
 8. [Verifikasi](#8-verifikasi)
 9. [Alur Update Selanjutnya](#9-alur-update-selanjutnya)
 10. [Troubleshooting](#10-troubleshooting)
+11. [Share Lokal ke Publik (Opsional — untuk Demo Atasan)](#11-share-lokal-ke-publik-opsional--untuk-demo-atasan)
 
 ---
 
@@ -266,6 +267,40 @@ Setelah setup awal beres, update jadi mudah:
    - Kalau ada perubahan **composer.json** → `composer install --no-dev --optimize-autoloader`.
 
 > Tips: simpan langkah-langkah SSH ini sebagai 1 skrip `deploy.sh` di server agar tinggal `bash deploy.sh`.
+
+---
+
+## 11. Share Lokal ke Publik (Opsional — untuk Demo Atasan)
+
+Saat development, kalau perlu menunjukkan aplikasi lokal ke atasan/tester tanpa deploy, gunakan command khusus yang sudah ada di repo:
+
+```bash
+# Di komputer lokal (Windows)
+php artisan serve:public
+```
+
+Perintah ini akan:
+1. Menjalankan server Laravel di `http://127.0.0.1:8001`.
+2. Membuka **Cloudflare Tunnel** dan mencetak URL publik, contoh:
+   ```
+   URL PUBLIK: https://abcdef123.trycloudflare.com
+   ```
+3. URL tersebut bisa langsung dibagikan untuk testing.
+
+**Deteksi otomatis cloudflared:**
+- Jika `cloudflared` sudah ada di PATH, langsung dipakai.
+- Jika belum ada, command akan **mengunduh otomatis** ke `tools/cloudflared.exe` (folder `tools/` di-`.gitignore`).
+- Bila ingin install permanen via winget: `winget install --id Cloudflare.cloudflared`.
+
+**Catatan:**
+- Quick tunnel ini gratis tanpa akun Cloudflare, tapi URL-nya selalu berakhir `*.trycloudflare.com` dan **berubah setiap kali command dijalankan** — batasan Cloudflare, tidak bisa diganti tanpa domain sendiri.
+- URL terakhir disimpan di `storage/app/public-tunnel-url.txt` untuk memudahkan copy-paste.
+- Tekan **Ctrl+C** untuk menghentikan server dan tunnel bersamaan.
+
+**Bila ingin URL dengan domain sendiri** (mis. `https://demo.domainanda.com`):
+1. Beli domain & daftarkan DNS-nya ke Cloudflare (gratis).
+2. Login `cloudflared tunnel login` dan buat named tunnel.
+3. Hubungi saya untuk menambahkan opsi `--domain` di command `serve:public`.
 
 ---
 
