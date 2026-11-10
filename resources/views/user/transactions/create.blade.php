@@ -46,10 +46,12 @@
                         <dt class="font-bold text-slate-800">Harga Paket</dt>
                         <dd class="text-lg font-extrabold text-[#1e3c72]">{{ rupiah($package->price) }}</dd>
                     </div>
+                    @if(isset($manualMethods['transfer_bank']))
                     <p class="text-xs text-slate-500">
                         Transfer DANA dikenakan kode unik 3 digit agar nominal pesanan mudah dicocokkan admin.
                         Total akhir ditampilkan di halaman pembayaran.
                     </p>
+                    @endif
                 </dl>
             </div>
 

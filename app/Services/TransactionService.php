@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Package;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserPackage;
@@ -33,6 +34,15 @@ class TransactionService
 
             // Setiap metode bisa dinonaktifkan dari menu Pengaturan admin.
             if (setting("manual_{$key}_enabled", '1') !== '1') {
+                continue;
+            }
+
+            // Tanpa tujuan pembayaran, pelanggan tidak bisa membayar: jangan ditawarkan.
+            // Setting::get (bukan helper) agar tidak kena cache statis per-proses.
+            if ($key === 'transfer_bank' && Setting::get('dana_number') === null) {
+                continue;
+            }
+            if ($key === 'qris' && Setting::get('qris_image') === null) {
                 continue;
             }
 

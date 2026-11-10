@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Package;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,6 +17,15 @@ class ManualPaymentTest extends TestCase
     use RefreshDatabase;
 
     private ?Package $package = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Tujuan pembayaran harus terisi agar metode manual ditawarkan.
+        Setting::set('dana_number', '081234567890');
+        Setting::set('qris_image', 'settings/qris.png');
+    }
 
     private function package(): Package
     {
@@ -210,6 +220,19 @@ class ManualPaymentTest extends TestCase
         $response->assertOk();
         $response->assertSee($manual->invoice_number);
         $response->assertDontSee($online->invoice_number);
+    }
+
+    public function test_metode_manual_disembunyikan_bila_tujuan_pembayaran_belum_diisi(): void
+    {
+        Setting::where('key', 'dana_number')->delete();
+        Setting::where('key', 'qris_image')->delete();
+
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
+
+        $this->actingAs($user)->get(route('user.transactions.create', $this->package()))
+            ->assertOk()
+            ->assertDontSee('value="transfer_bank"', false)
+            ->assertDontSee('value="qris"', false);
     }
 
     public function test_halaman_pembayaran_dan_admin_bisa_dirender(): void
