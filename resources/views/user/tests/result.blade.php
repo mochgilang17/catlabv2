@@ -91,6 +91,11 @@
 
                     <p class="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-800">{{ $question->question_text }}</p>
 
+                    @if($question->image_path)
+                        <img src="{{ asset('storage/'.$question->image_path) }}" alt="Gambar soal"
+                             class="mt-3 max-h-72 w-auto rounded-lg border border-slate-200" loading="lazy">
+                    @endif
+
                     <div class="mt-4 space-y-2">
                         @foreach($question->options as $option)
                             @php
@@ -104,7 +109,12 @@
                                     {{ $isCorrect ? 'bg-emerald-500 text-white' : ($isSelected ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-500') }}">
                                     {{ $option->label }}
                                 </span>
-                                <span class="flex-1 text-sm text-slate-700">{{ $option->option_text }}</span>
+                                <span class="flex-1 text-sm text-slate-700">{{ $option->option_text }}
+                                    @if($option->image_path)
+                                        <img src="{{ asset('storage/'.$option->image_path) }}" alt="Gambar opsi {{ $option->label }}"
+                                             class="mt-2 max-h-40 w-auto rounded border border-slate-200" loading="lazy">
+                                    @endif
+                                </span>
                                 <span class="flex shrink-0 items-center gap-2">
                                     @if($question->isWeighted())
                                         <span class="text-xs font-medium text-slate-400">Bobot {{ $option->weight }}</span>

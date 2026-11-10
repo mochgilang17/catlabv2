@@ -14,6 +14,7 @@ class QuestionOption extends Model
         'question_id',
         'label',
         'option_text',
+        'image_path',
         'is_correct',
         'weight',
         'order',

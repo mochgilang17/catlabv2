@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -342,6 +343,13 @@ class QuestionController extends Controller
             'question_ids.required' => 'Pilih minimal satu soal untuk dihapus.',
         ]);
 
+        $questions = Question::with('options')->whereIn('id', $validated['question_ids'])->get();
+
+        foreach ($questions as $question) {
+            $this->deleteImage($question->image_path);
+            $question->options->each(fn ($option) => $this->deleteImage($option->image_path));
+        }
+
         $deleted = Question::whereIn('id', $validated['question_ids'])->delete();
 
         return redirect()->route('admin.questions.index')
@@ -362,6 +370,7 @@ class QuestionController extends Controller
                 'category_id' => $request->category_id,
                 'subcategory_id' => $request->subcategory_id,
                 'question_text' => $request->question_text,
+                'image_path' => $this->storeImage($request->file('image')),
                 'explanation' => $request->explanation,
                 'scoring_type' => $request->scoring_type,
                 'is_active' => $request->boolean('is_active', true),
@@ -384,17 +393,22 @@ class QuestionController extends Controller
     public function update(QuestionRequest $request, Question $question): RedirectResponse
     {
         DB::transaction(function () use ($request, $question) {
+            $oldImages = $question->options()->pluck('image_path', 'label')->filter()->all();
+
             $question->update([
                 'category_id' => $request->category_id,
                 'subcategory_id' => $request->subcategory_id,
                 'question_text' => $request->question_text,
+                'image_path' => $request->hasFile('image')
+                    ? tap($this->storeImage($request->file('image')), fn () => $this->deleteImage($question->image_path))
+                    : $question->image_path,
                 'explanation' => $request->explanation,
                 'scoring_type' => $request->scoring_type,
                 'is_active' => $request->boolean('is_active', true),
             ]);
 
             $question->options()->delete();
-            $this->saveOptions($question, $request);
+            $this->saveOptions($question, $request, $oldImages);
         });
 
         return redirect()->route('admin.questions.index')->with('success', 'Soal berhasil diperbarui.');
@@ -402,6 +416,8 @@ class QuestionController extends Controller
 
     public function destroy(Question $question): RedirectResponse
     {
+        $this->deleteImage($question->image_path);
+        $question->options()->pluck('image_path')->filter()->each(fn ($path) => $this->deleteImage($path));
         $question->delete();
 
         return redirect()->route('admin.questions.index')->with('success', 'Soal berhasil dihapus.');
@@ -417,24 +433,40 @@ class QuestionController extends Controller
     /**
      * Simpan opsi A-E beserta jawaban benar / bobot.
      */
-    private function saveOptions(Question $question, QuestionRequest $request): void
+    private function saveOptions(Question $question, QuestionRequest $request, array $oldImages = []): void
     {
         $options = $request->input('options', []);
         $order = 0;
 
-        foreach ($options as $opt) {
+        foreach ($options as $index => $opt) {
             // Lewati baris kosong
             if (empty(trim($opt['option_text'] ?? ''))) {
                 continue;
             }
 
+            $label = strtoupper($opt['label']);
+            $file = $request->file("options.{$index}.image");
+
             $question->options()->create([
-                'label' => strtoupper($opt['label']),
+                'label' => $label,
                 'option_text' => $opt['option_text'],
+                'image_path' => $file ? $this->storeImage($file) : ($oldImages[$label] ?? null),
                 'is_correct' => ! empty($opt['is_correct']),
                 'weight' => (int) ($opt['weight'] ?? 0),
                 'order' => $order++,
             ]);
+        }
+    }
+
+    private function storeImage($file): ?string
+    {
+        return $file?->store('questions', 'public');
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        if ($path) {
+            Storage::disk('public')->delete($path);
         }
     }
 }

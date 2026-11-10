@@ -137,6 +137,11 @@
                             <div class="p-4 sm:p-6">
                                 <p class="whitespace-pre-line text-[15px] leading-relaxed text-slate-800">{{ $question->question_text }}</p>
 
+                                @if($question->image_path)
+                                    <img src="{{ asset('storage/'.$question->image_path) }}" alt="Gambar soal"
+                                         class="mt-4 max-h-80 w-auto rounded-lg border border-slate-200" loading="lazy">
+                                @endif
+
                                 @if($question->isWeighted())
                                     <p class="mt-3 text-xs italic text-slate-400">Soal ini menggunakan penilaian berbobot.</p>
                                 @endif
@@ -154,6 +159,10 @@
                                             <span class="flex-1 text-[15px] leading-relaxed">
                                                 <span class="font-bold text-slate-900">{{ $option->label }}.</span>
                                                 <span class="ml-1 text-slate-700">{{ $option->option_text }}</span>
+                                                @if($option->image_path)
+                                                    <img src="{{ asset('storage/'.$option->image_path) }}" alt="Gambar opsi {{ $option->label }}"
+                                                         class="mt-2 max-h-48 w-auto rounded border border-slate-200" loading="lazy">
+                                                @endif
                                             </span>
                                         </label>
                                     @endforeach

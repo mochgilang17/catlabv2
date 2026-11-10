@@ -19,6 +19,7 @@ class Question extends Model
         'category_id',
         'subcategory_id',
         'question_text',
+        'image_path',
         'explanation',
         'scoring_type',
         'order',

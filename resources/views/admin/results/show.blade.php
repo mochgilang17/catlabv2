@@ -43,7 +43,13 @@
                             <tr>
                                 <td>{{ $index + 1 }}</td>
                                 <td class="max-w-lg">
-                                    <p class="line-clamp-2 text-slate-700">{{ $tq->question->question_text }}</p>
+                                    <div class="flex items-start gap-2">
+                                        @if($tq->question->image_path)
+                                            <img src="{{ asset('storage/'.$tq->question->image_path) }}" alt="Gambar soal"
+                                                 class="h-10 w-10 shrink-0 rounded border border-slate-200 object-cover">
+                                        @endif
+                                        <p class="line-clamp-2 text-slate-700">{{ $tq->question->question_text }}</p>
+                                    </div>
                                     <p class="mt-0.5 text-xs text-slate-400">{{ $tq->question->category?->name }}</p>
                                 </td>
                                 <td class="font-semibold text-navy-900">{{ $answer?->selected_label ?? '—' }}</td>

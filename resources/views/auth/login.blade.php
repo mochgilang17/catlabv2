@@ -3,6 +3,10 @@
         <x-alert type="success" class="mb-5">{{ session('status') }}</x-alert>
     @endif
 
+    @if (session('error'))
+        <x-alert type="error" class="mb-5">{{ session('error') }}</x-alert>
+    @endif
+
     @if ($errors->any())
         <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             <div class="flex items-start gap-2">
@@ -67,6 +71,8 @@
             MASUK
         </button>
     </form>
+
+    <x-google-button label="Masuk dengan Google" />
 
     {{-- Divider --}}
     <div class="relative my-6 text-center">

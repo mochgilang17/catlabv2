@@ -18,6 +18,7 @@ class QuestionRequest extends FormRequest
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'subcategory_id' => ['nullable', 'integer', 'exists:categories,id'],
             'question_text' => ['required', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
             'explanation' => ['nullable', 'string'],
             'scoring_type' => ['required', Rule::in(['correct', 'weighted'])],
             'is_active' => ['nullable', 'boolean'],
@@ -25,6 +26,7 @@ class QuestionRequest extends FormRequest
             'options' => ['required', 'array', 'min:2'],
             'options.*.label' => ['required', 'string', 'max:1'],
             'options.*.option_text' => ['required', 'string'],
+            'options.*.image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
             'options.*.weight' => ['nullable', 'integer', 'min:0', 'max:5'],
             'options.*.is_correct' => ['nullable', 'boolean'],
 

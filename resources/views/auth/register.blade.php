@@ -90,6 +90,8 @@
         </p>
     </form>
 
+    <x-google-button label="Daftar dengan Google" />
+
     <div class="relative my-6 text-center">
         <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
         <span class="relative bg-white px-3 text-sm text-slate-500">atau</span>

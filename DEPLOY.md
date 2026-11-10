@@ -346,3 +346,37 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 >     ├── build/            ← hasil npm run build (IKUT Git)
 >     └── storage/          ← symlink ke ../storage/app/public
 > ```
+
+## Login Google & Gambar Soal (rilis 2026-11-10)
+
+Setelah `git pull`:
+
+```bash
+composer install --no-dev --optimize-autoloader   # laravel/socialite baru
+php artisan migrate --force                        # google_id + image_path
+php artisan storage:link                           # gambar soal ada di storage/app/public
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+Isi di `.env`:
+
+```dotenv
+# SMTP Hostinger (wajib bila EMAIL_VERIFICATION_ENABLED=true)
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=465
+MAIL_ENCRYPTION=ssl
+MAIL_USERNAME=info@domainmu.com
+MAIL_PASSWORD=password-email-hostinger
+MAIL_FROM_ADDRESS=info@domainmu.com
+
+# Google OAuth (Google Cloud Console → APIs & Services → Credentials)
+GOOGLE_CLIENT_ID=xxx.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=xxx
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+```
+
+Di Google Cloud Console, tambahkan **Authorized redirect URI**: `https://domainmu.com/auth/google/callback`
+(plus `http://localhost:8000/auth/google/callback` untuk uji lokal).
+
+Gambar soal & opsi jawaban: unggah dari admin **Bank Soal → Tambah Soal / Edit** (JPG/PNG/WEBP, maks 5 MB).
+File tersimpan di `storage/app/public/questions/` dan tampil di halaman tes, hasil, serta detail hasil admin.

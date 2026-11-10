@@ -12,24 +12,26 @@
             $initialOptions[] = [
                 'label' => $opt->label,
                 'text' => $opt->option_text,
+                'image' => $opt->image_path ? asset('storage/'.$opt->image_path) : null,
                 'is_correct' => (bool) $opt->is_correct,
                 'weight' => (int) $opt->weight,
             ];
         }
     } else {
         foreach (['A', 'B', 'C', 'D', 'E'] as $label) {
-            $initialOptions[] = ['label' => $label, 'text' => '', 'is_correct' => false, 'weight' => 0];
+            $initialOptions[] = ['label' => $label, 'text' => '', 'image' => null, 'is_correct' => false, 'weight' => 0];
         }
     }
     $initialOptions = old('options') ? collect(old('options'))->map(fn ($o) => [
         'label' => $o['label'] ?? '',
         'text' => $o['option_text'] ?? ($o['text'] ?? ''),
+        'image' => null,
         'is_correct' => ! empty($o['is_correct']),
         'weight' => (int) ($o['weight'] ?? 0),
     ])->all() : $initialOptions;
 @endphp
 
-<form method="POST" action="{{ $action }}" class="space-y-6"
+<form method="POST" action="{{ $action }}" class="space-y-6" enctype="multipart/form-data"
       x-data="questionForm(@js($initialOptions), '{{ $defaultScoring }}')">
     @csrf
     @if($method !== 'POST')
@@ -45,6 +47,18 @@
                     <textarea id="question_text" name="question_text" rows="4" class="form-textarea" required
                               placeholder="Tulis pertanyaan di sini...">{{ old('question_text', $question->question_text ?? '') }}</textarea>
                     @error('question_text') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="image" class="form-label">Gambar Soal <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <input id="image" type="file" name="image" accept="image/png,image/jpeg,image/webp"
+                           class="block w-full text-sm text-slate-500 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200">
+                    <p class="mt-1 text-xs text-slate-400">JPG, PNG, atau WEBP. Maks 5 MB.</p>
+                    @error('image') <p class="form-error">{{ $message }}</p> @enderror
+                    @if($question?->image_path)
+                        <img src="{{ asset('storage/'.$question->image_path) }}" alt="Gambar soal saat ini"
+                             class="mt-3 max-h-40 w-auto rounded-lg border border-slate-200">
+                    @endif
                 </div>
 
                 <div>
@@ -75,9 +89,21 @@
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm font-bold text-slate-600"
                                   x-text="option.label"></span>
 
-                            <textarea x-model="option.text" rows="2" class="form-textarea flex-1 text-sm"
-                                      :name="`options[${index}][option_text]`"
-                                      placeholder="Teks pilihan jawaban..."></textarea>
+                            <div class="flex-1 space-y-2">
+                                <textarea x-model="option.text" rows="2" class="form-textarea w-full text-sm"
+                                          :name="`options[${index}][option_text]`"
+                                          placeholder="Teks pilihan jawaban..."></textarea>
+
+                                <div class="flex items-center gap-3">
+                                    <input type="file" :name="`options[${index}][image]`"
+                                           accept="image/png,image/jpeg,image/webp"
+                                           class="block w-full text-xs text-slate-500 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200">
+                                    <template x-if="option.image">
+                                        <img :src="option.image" alt="Gambar opsi"
+                                             class="h-12 w-12 shrink-0 rounded border border-slate-200 object-cover">
+                                    </template>
+                                </div>
+                            </div>
 
                             <input type="hidden" :name="`options[${index}][label]`" :value="option.label">
 
@@ -198,7 +224,7 @@
             addOption() {
                 const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
                 const label = labels[this.options.length] || 'X';
-                this.options.push({ label: label, text: '', is_correct: false, weight: 0 });
+                this.options.push({ label: label, text: '', image: null, is_correct: false, weight: 0 });
             },
 
             removeOption(index) {
