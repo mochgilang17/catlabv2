@@ -1,3 +1,18 @@
+@php
+    $options = [];
+    if ($midtransEnabled) {
+        $options['midtrans'] = ['label' => 'Midtrans (Online)', 'note' => 'Bayar otomatis, kuota aktif langsung.'];
+    }
+    foreach ($manualMethods as $key => $label) {
+        $options[$key] = [
+            'label' => $key === 'transfer_bank' ? 'Transfer DANA' : ($key === 'qris' ? 'QRIS' : $label),
+            'note' => $key === 'transfer_bank'
+                ? 'Transfer ke nomor DANA CATLAB, lalu unggah bukti. Diverifikasi admin.'
+                : 'Scan QRIS statis CATLAB, lalu unggah bukti. Diverifikasi admin.',
+        ];
+    }
+@endphp
+
 <x-layouts.user :title="'Checkout — ' . $package->name">
     <div class="mx-auto max-w-2xl">
         <div class="mb-6">
@@ -28,41 +43,45 @@
                         <dd class="font-semibold text-slate-800">Selamanya</dd>
                     </div>
                     <div class="flex justify-between border-t border-slate-100 pt-3">
-                        <dt class="font-bold text-slate-800">Total Bayar</dt>
+                        <dt class="font-bold text-slate-800">Harga Paket</dt>
                         <dd class="text-lg font-extrabold text-[#1e3c72]">{{ rupiah($package->price) }}</dd>
                     </div>
+                    <p class="text-xs text-slate-500">
+                        Transfer DANA dikenakan kode unik 3 digit agar nominal pesanan mudah dicocokkan admin.
+                        Total akhir ditampilkan di halaman pembayaran.
+                    </p>
                 </dl>
             </div>
 
             {{-- Metode Pembayaran --}}
-            <form method="POST" action="{{ route('user.transactions.store', $package) }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <form method="POST" action="{{ route('user.transactions.store', $package) }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  x-data="{ submitting: false }" @submit="submitting = true">
                 @csrf
 
                 <h3 class="mb-1 font-bold text-[#1e3c72]">Metode Pembayaran</h3>
 
-                @if($midtransEnabled)
+                @if($options)
                     <p class="mb-4 text-sm text-slate-500">Pilih metode pembayaran yang tersedia di bawah ini.</p>
                     <div class="space-y-2.5">
-                        @foreach($paymentMethods as $key => $label)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-slate-200 px-4 py-3 transition-colors hover:bg-slate-50 has-[:checked]:border-[#1e3c72] has-[:checked]:bg-blue-50">
+                        @foreach($options as $key => $opt)
+                            <label class="flex cursor-pointer items-start gap-3 rounded-lg border-2 border-slate-200 px-4 py-3 transition-colors hover:bg-slate-50 has-[:checked]:border-[#1e3c72] has-[:checked]:bg-blue-50">
                                 <input type="radio" name="payment_method" value="{{ $key }}" required
-                                       class="border-slate-300 text-[#1e3c72] focus:ring-[#1e3c72]"
+                                       class="mt-0.5 border-slate-300 text-[#1e3c72] focus:ring-[#1e3c72]"
                                        {{ $loop->first ? 'checked' : '' }}>
-                                <span class="text-sm font-semibold text-slate-700">{{ $label }}</span>
+                                <span>
+                                    <span class="block text-sm font-semibold text-slate-700">{{ $opt['label'] }}</span>
+                                    <span class="block text-xs text-slate-500">{{ $opt['note'] }}</span>
+                                </span>
                             </label>
                         @endforeach
                     </div>
                 @else
-                    {{-- Payment gateway belum aktif — tampil info & input hidden --}}
-                    <input type="hidden" name="payment_method" value="midtrans">
                     <div class="mt-3 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4">
                         <x-icon name="information-circle" class="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
                         <div>
-                            <p class="text-sm font-semibold text-amber-800">Payment Gateway Segera Hadir</p>
+                            <p class="text-sm font-semibold text-amber-800">Metode pembayaran belum tersedia</p>
                             <p class="mt-1 text-sm text-amber-700">
-                                Sistem pembayaran online sedang disiapkan. Lanjutkan proses ini &mdash;
-                                pembayaran akan dikonfirmasi secara manual oleh tim kami, atau kamu bisa
-                                menghubungi kami via WhatsApp untuk konfirmasi lebih cepat.
+                                Admin belum mengaktifkan metode pembayaran apa pun. Silakan hubungi kami via WhatsApp.
                             </p>
                         </div>
                     </div>
@@ -74,10 +93,14 @@
 
                 <div class="mt-6 flex justify-end gap-3">
                     <a href="{{ route('user.packages.index') }}" class="rounded-lg bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-300">Batal</a>
-                    <button type="submit" class="rounded-lg px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5"
-                            style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
-                        Lanjut ke Pembayaran
-                    </button>
+                    @if($options)
+                        <button type="submit" x-bind:disabled="submitting"
+                                class="rounded-lg px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-60"
+                                style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+                            <span x-show="!submitting">Lanjut ke Pembayaran</span>
+                            <span x-show="submitting" x-cloak>Memproses...</span>
+                        </button>
+                    @endif
                 </div>
             </form>
         </div>

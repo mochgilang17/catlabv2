@@ -59,6 +59,14 @@ class SettingsController extends Controller
             'questions_per_test' => ['label' => 'Soal per Sesi', 'default' => '40', 'type' => 'number', 'group' => 'Sistem'],
             'default_duration' => ['label' => 'Durasi (menit)', 'default' => '60', 'type' => 'number', 'group' => 'Sistem'],
             'payment_expiry_minutes' => ['label' => 'Bayar Expired (menit)', 'default' => '1440', 'type' => 'number', 'group' => 'Sistem'],
+
+            // Pembayaran Manual (QRIS statis & DANA)
+            'manual_transfer_bank_enabled' => ['label' => 'Aktifkan Transfer / DANA', 'default' => '1', 'type' => 'toggle', 'group' => 'Pembayaran'],
+            'manual_qris_enabled' => ['label' => 'Aktifkan QRIS', 'default' => '1', 'type' => 'toggle', 'group' => 'Pembayaran'],
+            'manual_unique_code_enabled' => ['label' => 'Pakai Kode Unik 3 Digit (Transfer)', 'default' => '1', 'type' => 'toggle', 'group' => 'Pembayaran'],
+            'dana_number' => ['label' => 'Nomor DANA', 'default' => '', 'type' => 'text', 'group' => 'Pembayaran'],
+            'dana_holder' => ['label' => 'Nama Pemilik DANA', 'default' => 'CATLAB', 'type' => 'text', 'group' => 'Pembayaran'],
+            'qris_image' => ['label' => 'Gambar QRIS Statis', 'default' => null, 'type' => 'image', 'group' => 'Pembayaran'],
         ];
     }
 
@@ -85,6 +93,8 @@ class SettingsController extends Controller
                 $rules[$key] = ['nullable', 'image', 'max:8192'];
             } elseif ($def['type'] === 'number') {
                 $rules[$key] = ['nullable', 'integer', 'min:0'];
+            } elseif ($def['type'] === 'toggle') {
+                $rules[$key] = ['nullable', 'boolean'];
             } else {
                 $rules[$key] = ['nullable', 'string', 'max:1000'];
             }
@@ -93,7 +103,9 @@ class SettingsController extends Controller
         $validated = $request->validate($rules);
 
         foreach ($defs as $key => $def) {
-            if ($def['type'] === 'image' && $request->hasFile($key)) {
+            if ($def['type'] === 'toggle') {
+                Setting::set($key, $request->boolean($key) ? '1' : '0');
+            } elseif ($def['type'] === 'image' && $request->hasFile($key)) {
                 // Hapus file lama jika ada
                 $oldPath = Setting::get($key);
                 if ($oldPath) {

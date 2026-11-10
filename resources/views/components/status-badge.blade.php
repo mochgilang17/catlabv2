@@ -3,7 +3,9 @@
 @php
     $map = [
         'pending' => ['badge-amber', 'Pending'],
+        'waiting_verification' => ['badge-amber', 'Menunggu Verifikasi'],
         'success' => ['badge-green', 'Berhasil'],
+        'rejected' => ['badge-red', 'Ditolak'],
         'failed' => ['badge-red', 'Gagal'],
         'expired' => ['badge-slate', 'Expired'],
         'in_progress' => ['badge-brand', 'Berlangsung'],

@@ -53,6 +53,10 @@ Route::middleware($userMiddleware)
         Route::get('/pembelian/beli/{package}', [User\TransactionController::class, 'create'])->name('transactions.create');
         Route::post('/pembelian/beli/{package}', [User\TransactionController::class, 'store'])->name('transactions.store');
         Route::get('/pembelian/{transaction}', [User\TransactionController::class, 'show'])->name('transactions.show');
+        Route::get('/pembelian/{transaction}/status', [User\TransactionController::class, 'status'])->name('transactions.status');
+        Route::get('/pembelian/{transaction}/bukti', [User\TransactionController::class, 'proof'])->name('transactions.proof');
+        Route::post('/pembelian/{transaction}/bukti', [User\TransactionController::class, 'uploadProof'])
+            ->middleware('throttle:10,1')->name('transactions.proof.upload');
         Route::post('/pembelian/{transaction}/bayar', [User\TransactionController::class, 'pay'])->name('transactions.pay');
         Route::post('/pembelian/{transaction}/batal', [User\TransactionController::class, 'cancel'])->name('transactions.cancel');
 
@@ -108,6 +112,13 @@ Route::middleware($adminMiddleware)
         Route::get('transactions/{transaction}', [Admin\TransactionController::class, 'show'])->name('transactions.show');
         Route::post('transactions/{transaction}/confirm', [Admin\TransactionController::class, 'confirm'])->name('transactions.confirm');
         Route::post('transactions/{transaction}/fail', [Admin\TransactionController::class, 'fail'])->name('transactions.fail');
+
+        // Verifikasi Pembayaran (QRIS & transfer bank)
+        Route::get('pembayaran', [Admin\PaymentVerificationController::class, 'index'])->name('payments.index');
+        Route::get('pembayaran/{transaction}', [Admin\PaymentVerificationController::class, 'show'])->name('payments.show');
+        Route::get('pembayaran/{transaction}/bukti', [Admin\PaymentVerificationController::class, 'proof'])->name('payments.proof');
+        Route::post('pembayaran/{transaction}/approve', [Admin\PaymentVerificationController::class, 'approve'])->name('payments.approve');
+        Route::post('pembayaran/{transaction}/reject', [Admin\PaymentVerificationController::class, 'reject'])->name('payments.reject');
 
         // Hasil tes
         Route::get('results', [Admin\ResultController::class, 'index'])->name('results.index');

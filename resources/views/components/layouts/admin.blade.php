@@ -10,6 +10,7 @@
         ['key' => 'packages', 'label' => 'Paket', 'route' => route('admin.packages.index'), 'icon' => 'cube'],
         ['key' => 'users', 'label' => 'User', 'route' => route('admin.users.index'), 'icon' => 'users'],
         ['key' => 'transactions', 'label' => 'Transaksi', 'route' => route('admin.transactions.index'), 'icon' => 'credit-card'],
+        ['key' => 'payments', 'label' => 'Verifikasi Pembayaran', 'route' => route('admin.payments.index'), 'icon' => 'check'],
         ['key' => 'results', 'label' => 'Hasil Tes', 'route' => route('admin.results.index'), 'icon' => 'trophy'],
         ['key' => 'settings', 'label' => 'Pengaturan', 'route' => route('admin.settings.index'), 'icon' => 'cog'],
     ];

@@ -48,6 +48,14 @@
                             <textarea id="{{ $key }}" name="{{ $key }}" rows="3" class="form-textarea">{{ old($key, $values[$key]) }}</textarea>
                         @elseif($def['type'] === 'number')
                             <input id="{{ $key }}" type="number" name="{{ $key }}" min="0" value="{{ old($key, $values[$key]) }}" class="form-input">
+                        @elseif($def['type'] === 'toggle')
+                            <input type="hidden" name="{{ $key }}" value="0">
+                            <label class="flex items-center gap-3">
+                                <input id="{{ $key }}" type="checkbox" name="{{ $key }}" value="1"
+                                       class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                                       @checked((string) old($key, $values[$key]) === '1')>
+                                <span class="text-sm text-slate-600">Aktif</span>
+                            </label>
                         @else
                             <input id="{{ $key }}" type="text" name="{{ $key }}" value="{{ old($key, $values[$key]) }}" class="form-input">
                         @endif

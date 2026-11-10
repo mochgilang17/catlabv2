@@ -43,6 +43,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Pembayaran Manual (QRIS statis & transfer bank)
+    |--------------------------------------------------------------------------
+    | Metode di bawah diverifikasi manual oleh admin. Nomor rekening & gambar
+    | QRIS diatur dari menu Pengaturan admin (tabel settings), bukan dari sini.
+    */
+    'manual' => [
+        'methods' => ['transfer_bank', 'qris'],
+        // QRIS memakai nominal asli; set true bila ingin kode unik juga.
+        'qris_unique_code' => (bool) env('CATLAB_QRIS_UNIQUE_CODE', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Verifikasi Email
     |--------------------------------------------------------------------------
     | Set false untuk menonaktifkan kewajiban verifikasi email (mis. sebelum
