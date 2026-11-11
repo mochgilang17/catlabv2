@@ -49,7 +49,7 @@ class TransactionController extends Controller
             return redirect()->route('user.packages.index')->with('error', 'Paket tidak tersedia.');
         }
 
-        $paymentMethods = config('catlab.payment_methods', []);
+        $paymentMethods = $this->transactions->availableMethods();
         $midtransEnabled = $this->midtrans->isEnabled();
         $manualMethods = $this->transactions->manualMethods();
 
@@ -100,7 +100,7 @@ class TransactionController extends Controller
 
         return view('user.transactions.show', [
             'transaction' => $transaction,
-            'paymentMethods' => config('catlab.payment_methods', []),
+            'paymentMethods' => $this->transactions->availableMethods(),
             'midtransEnabled' => $this->midtrans->isEnabled(),
             'midtransClientKey' => $this->midtrans->clientKey(),
             'manualMethods' => $this->transactions->manualMethods(),
@@ -175,14 +175,21 @@ class TransactionController extends Controller
     }
 
     /**
-     * Simulasi pembayaran berhasil (hanya aktif saat Midtrans disabled).
-     * Saat Midtrans aktif, pembayaran diproses lewat Snap popup + webhook.
+     * Simulasi pembayaran berhasil (hanya aktif bila CATLAB_PAYMENT_SIMULATION=true).
+     *
+     * Default mati. Endpoint ini menandai transaksi lunas TANPA uang masuk,
+     * jadi tidak boleh tersedia di produksi. Pembayaran manual tetap hanya
+     * boleh diverifikasi admin.
      */
     public function pay(Request $request, Transaction $transaction): RedirectResponse
     {
         $this->authorize('view', $transaction);
 
-        if ($this->midtrans->isEnabled()) {
+        if (! config('catlab.payment_simulation')) {
+            abort(404);
+        }
+
+        if ($this->midtrans->isEnabled() && in_array($transaction->payment_method, (array) config('catlab.online_methods', []), true)) {
             return back()->with('error', 'Gunakan tombol Bayar via Midtrans untuk pembayaran.');
         }
 
@@ -191,8 +198,13 @@ class TransactionController extends Controller
             return back()->with('error', 'Pembayaran manual diverifikasi admin. Kirim bukti pembayaran terlebih dahulu.');
         }
 
+        // Metode yang tidak dikenal tidak boleh dilunasi lewat simulasi.
+        if (! array_key_exists($transaction->payment_method, (array) config('catlab.payment_methods', []))) {
+            return back()->with('error', 'Metode pembayaran transaksi ini tidak valid.');
+        }
+
         try {
-            $this->transactions->markAsPaid($transaction);
+            $this->transactions->markAsPaid($transaction, null, 'Simulasi pembayaran (CATLAB_PAYMENT_SIMULATION=true).');
         } catch (RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }

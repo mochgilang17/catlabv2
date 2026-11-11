@@ -31,7 +31,7 @@
                 <!-- Founder (Tengah Atas, lebar 2 kolom) -->
                 <div class="md:col-span-2 flex flex-col items-center p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-sky-50 to-white border border-sky-100 shadow-lg text-center">
                     <div class="h-32 w-32 sm:h-36 sm:w-36 rounded-full overflow-hidden border-4 border-white shadow-md mb-6">
-                        <img src="{{ asset('storage/foto/founder.png') }}" alt="dr. Iskandar Ahmaddien" class="h-full w-full object-cover object-top">
+                        <img src="{{ public_url('foto/founder.png') }}" alt="dr. Iskandar Ahmaddien" class="h-full w-full object-cover object-top">
                     </div>
                     <span class="inline-flex items-center gap-1 rounded-full bg-sky-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm mb-3">
                         Founder
@@ -51,7 +51,7 @@
                 <!-- Co-Founder 1 -->
                 <div class="flex flex-col items-center p-8 rounded-3xl bg-slate-50 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 text-center">
                     <div class="h-32 w-32 rounded-full overflow-hidden border-4 border-white shadow-md mb-6">
-                        <img src="{{ asset('storage/foto/co-founder_1.png') }}" alt="Septian Tegar Yuristiawan" class="h-full w-full object-cover object-top">
+                        <img src="{{ public_url('foto/co-founder_1.png') }}" alt="Septian Tegar Yuristiawan" class="h-full w-full object-cover object-top">
                     </div>
                     <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm mb-3">
                         Co-Founder
@@ -71,7 +71,7 @@
                 <!-- Co-Founder 2 -->
                 <div class="flex flex-col items-center p-8 rounded-3xl bg-slate-50 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 text-center">
                     <div class="h-32 w-32 rounded-full overflow-hidden border-4 border-white shadow-md mb-6">
-                        <img src="{{ asset('storage/foto/co-founder_2.png') }}" alt="Mohammad Gilang" class="h-full w-full object-cover object-top">
+                        <img src="{{ public_url('foto/co-founder_2.png') }}" alt="Mohammad Gilang" class="h-full w-full object-cover object-top">
                     </div>
                     <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm mb-3">
                         Co-Founder

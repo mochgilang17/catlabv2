@@ -1,10 +1,9 @@
 @php
     $manual = $transaction->isManual();
-    $methodLabel = $transaction->payment_method === 'transfer_bank'
-        ? 'Transfer DANA'
-        : ($transaction->payment_method === 'qris' ? 'QRIS' : config('catlab.payment_methods.' . $transaction->payment_method, $transaction->payment_method));
+    $methodLabel = config('catlab.payment_methods.' . $transaction->payment_method, $transaction->payment_method);
 
     $qrisImage = setting('qris_image');
+    $qrisHolder = (string) setting('qris_holder', 'CATLAB');
     $danaNumber = (string) setting('dana_number', '');
     $danaHolder = (string) setting('dana_holder', 'CATLAB');
     $total = $transaction->totalPayable();
@@ -129,8 +128,9 @@
                 @if($transaction->payment_method === 'qris')
                     @if($qrisImage)
                         <div class="mb-4 flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-4">
-                            <img src="{{ asset('storage/' . $qrisImage) }}" alt="QRIS CATLAB" class="h-64 w-64 object-contain">
-                            <p class="mt-2 text-xs text-slate-500">Scan dengan aplikasi DANA / mobile banking apa pun.</p>
+                            <img src="{{ public_url($qrisImage) }}" alt="QRIS CATLAB" class="h-64 w-64 object-contain">
+                            <p class="mt-2 text-xs text-slate-500">Merchant: <strong>{{ $qrisHolder }}</strong></p>
+                            <p class="mt-1 text-xs text-slate-500">Scan dengan aplikasi DANA / mobile banking apa pun.</p>
                         </div>
                     @else
                         <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

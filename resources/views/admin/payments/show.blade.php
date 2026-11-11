@@ -20,7 +20,7 @@
                 <div class="flex justify-between py-4 text-sm"><dt class="text-slate-500">Pelanggan</dt><dd class="font-medium text-navy-900">{{ $transaction->user?->name ?? '—' }}</dd></div>
                 <div class="flex justify-between py-4 text-sm"><dt class="text-slate-500">Email</dt><dd class="text-slate-700">{{ $transaction->user?->email ?? '—' }}</dd></div>
                 <div class="flex justify-between py-4 text-sm"><dt class="text-slate-500">Produk</dt><dd class="font-medium text-navy-900">{{ $transaction->package_name }}</dd></div>
-                <div class="flex justify-between py-4 text-sm"><dt class="text-slate-500">Metode</dt><dd class="text-slate-700">{{ $transaction->payment_method === 'transfer_bank' ? 'Transfer DANA' : 'QRIS' }}</dd></div>
+                <div class="flex justify-between py-4 text-sm"><dt class="text-slate-500">Metode</dt><dd class="text-slate-700">{{ config('catlab.payment_methods.' . $transaction->payment_method, $transaction->payment_method) }}</dd></div>
                 <div class="flex justify-between py-4 text-sm"><dt class="text-slate-500">Harga Produk</dt><dd class="text-slate-700">{{ rupiah($transaction->amount) }}</dd></div>
                 <div class="flex justify-between py-4 text-sm"><dt class="text-slate-500">Kode Unik</dt><dd class="font-mono text-slate-700">{{ $transaction->unique_code ? '+' . $transaction->unique_code : '—' }}</dd></div>
                 <div class="flex justify-between py-4 text-sm"><dt class="text-slate-500">Total Harus Dibayar</dt><dd class="text-lg font-bold text-navy-900">{{ rupiah($transaction->totalPayable()) }}</dd></div>

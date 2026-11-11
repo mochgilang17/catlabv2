@@ -39,10 +39,12 @@ class TransactionService
 
             // Tanpa tujuan pembayaran, pelanggan tidak bisa membayar: jangan ditawarkan.
             // Setting::get (bukan helper) agar tidak kena cache statis per-proses.
-            if ($key === 'transfer_bank' && Setting::get('dana_number') === null) {
+            // Catatan: nilai tersimpan bisa '' (form admin disimpan kosong), jadi
+            // diperiksa dengan blank(), bukan === null.
+            if ($key === 'transfer_bank' && blank(Setting::get('dana_number'))) {
                 continue;
             }
-            if ($key === 'qris' && Setting::get('qris_image') === null) {
+            if ($key === 'qris' && blank(Setting::get('qris_image'))) {
                 continue;
             }
 
@@ -50,6 +52,26 @@ class TransactionService
         }
 
         return $methods;
+    }
+
+    /**
+     * Metode pembayaran yang boleh dipakai saat checkout.
+     *
+     * @return array<string, string>
+     */
+    public function availableMethods(): array
+    {
+        $all = config('catlab.payment_methods', []);
+        $methods = [];
+
+        // Metode online hanya ditawarkan bila gateway-nya benar-benar aktif.
+        foreach ((array) config('catlab.online_methods', []) as $key) {
+            if (isset($all[$key]) && (bool) config("catlab.{$key}.enabled", false)) {
+                $methods[$key] = $all[$key];
+            }
+        }
+
+        return $methods + $this->manualMethods();
     }
 
     public function isManualMethod(string $method): bool
@@ -69,15 +91,11 @@ class TransactionService
             throw new RuntimeException('Paket tidak tersedia.');
         }
 
-        if (! array_key_exists($paymentMethod, config('catlab.payment_methods', []))) {
-            throw new RuntimeException('Metode pembayaran tidak valid.');
+        if (! array_key_exists($paymentMethod, $this->availableMethods())) {
+            throw new RuntimeException('Metode pembayaran tidak valid atau sedang tidak tersedia.');
         }
 
         $manual = $this->isManualMethod($paymentMethod);
-
-        if ($manual && ! array_key_exists($paymentMethod, $this->manualMethods())) {
-            throw new RuntimeException('Metode pembayaran sedang tidak tersedia.');
-        }
 
         return DB::transaction(function () use ($user, $package, $paymentMethod, $manual) {
             // Kunci baris user: serialisasi checkout milik user yang sama.

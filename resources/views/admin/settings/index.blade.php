@@ -35,7 +35,7 @@
                             @if(!empty($values[$key]))
                                 <div class="mb-3 flex items-center gap-4">
                                     <div class="relative inline-block overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-1">
-                                        <img src="{{ asset('storage/' . $values[$key]) }}" alt="{{ $def['label'] }}" class="h-20 w-auto object-cover rounded">
+                                        <img src="{{ public_url($values[$key]) }}" alt="{{ $def['label'] }}" class="h-20 w-auto object-cover rounded">
                                     </div>
                                     {{-- Tombol hapus terhubung ke form terpisah di luar (via form="...") --}}
                                     <button type="submit" form="delete-form-{{ $key }}" class="btn-ghost btn-sm text-red-600 hover:bg-red-50">

@@ -14,7 +14,7 @@
                 {{-- Logo & Judul --}}
                 <a href="{{ route('user.dashboard') }}" class="flex items-center gap-3">
                     @if($logoPath)
-                        <img src="{{ asset('storage/' . $logoPath) }}" alt="{{ $siteName }}" class="h-14 w-auto object-contain rounded-lg bg-white/10 p-1">
+                        <img src="{{ public_url($logoPath) }}" alt="{{ $siteName }}" class="h-14 w-auto object-contain rounded-lg bg-white/10 p-1">
                     @else
                         <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
                             <x-icon name="trophy" class="h-7 w-7" />

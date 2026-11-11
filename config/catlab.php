@@ -30,13 +30,22 @@ return [
     | Metode pembayaran (simulasi manual)
     |--------------------------------------------------------------------------
     */
+    // Hanya metode yang benar-benar terimplementasi. Metode tanpa tampilan
+    // checkout tidak boleh didaftarkan di sini: backend akan menerimanya dan
+    // pelanggan bisa lolos dari pembayaran.
     'payment_methods' => [
         'midtrans' => 'Midtrans (Online)',
-        'transfer_bank' => 'Transfer Bank',
+        'transfer_bank' => 'Transfer DANA',
         'qris' => 'QRIS',
-        'ewallet' => 'E-Wallet',
-        'virtual_account' => 'Virtual Account',
     ],
+
+    // Metode online yang butuh payment gateway aktif.
+    'online_methods' => ['midtrans'],
+
+    // Simulasi "pembayaran langsung lunas" tanpa gateway (endpoint /bayar).
+    // Default MATI. Jangan aktifkan di produksi: siapa pun bisa menandai
+    // transaksinya sendiri sebagai lunas dan mendapat kuota gratis.
+    'payment_simulation' => (bool) env('CATLAB_PAYMENT_SIMULATION', false),
 
     // Batas waktu pembayaran (menit) sebelum transaksi expired
     'payment_expiry_minutes' => (int) env('CATLAB_PAYMENT_EXPIRY', 1440),

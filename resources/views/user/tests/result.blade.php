@@ -92,7 +92,7 @@
                     <p class="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-800">{{ $question->question_text }}</p>
 
                     @if($question->image_path)
-                        <img src="{{ asset('storage/'.$question->image_path) }}" alt="Gambar soal"
+                        <img src="{{ public_url($question->image_path) }}" alt="Gambar soal"
                              class="mt-3 max-h-72 w-auto rounded-lg border border-slate-200" loading="lazy">
                     @endif
 
@@ -111,7 +111,7 @@
                                 </span>
                                 <span class="flex-1 text-sm text-slate-700">{{ $option->option_text }}
                                     @if($option->image_path)
-                                        <img src="{{ asset('storage/'.$option->image_path) }}" alt="Gambar opsi {{ $option->label }}"
+                                        <img src="{{ public_url($option->image_path) }}" alt="Gambar opsi {{ $option->label }}"
                                              class="mt-2 max-h-40 w-auto rounded border border-slate-200" loading="lazy">
                                     @endif
                                 </span>

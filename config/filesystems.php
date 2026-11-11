@@ -40,8 +40,10 @@ return [
             'driver' => 'local',
             // ponytail: PUBLIC_DISK_ROOT lets hosts without symlink() point the
             // public disk straight at a web-served folder (no storage:link).
-            'root' => env('PUBLIC_DISK_ROOT', storage_path('app/public')),
-            'url' => env('APP_URL').'/storage',
+            // Nilai kosong ('' dari .env) harus jatuh ke default, bukan jadi root ''.
+            'root' => env('PUBLIC_DISK_ROOT') ?: storage_path('app/public'),
+            // PUBLIC_DISK_URL dipakai bila folder publik tidak diakses via /storage.
+            'url' => env('PUBLIC_DISK_URL') ?: env('APP_URL').'/storage',
             'visibility' => 'public',
             'throw' => false,
         ],

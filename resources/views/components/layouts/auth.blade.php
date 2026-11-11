@@ -9,7 +9,7 @@
 
     @php($logoPath = setting('site_logo'))
     @if($logoPath)
-        <link rel="shortcut icon" href="{{ asset('storage/' . $logoPath) }}" type="image/png">
+        <link rel="shortcut icon" href="{{ public_url($logoPath) }}" type="image/png">
     @else
         <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     @endif
@@ -26,7 +26,7 @@
             {{-- Header dengan Logo --}}
             <div class="mb-6 text-center">
                 @if($logoPath)
-                    <img src="{{ asset('storage/' . $logoPath) }}" alt="{{ setting('site_name') }}" class="mx-auto h-20 w-auto object-contain">
+                    <img src="{{ public_url($logoPath) }}" alt="{{ setting('site_name') }}" class="mx-auto h-20 w-auto object-contain">
                 @else
                     <x-brand-logo class="h-12 w-auto mx-auto" />
                 @endif

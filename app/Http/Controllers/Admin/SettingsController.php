@@ -67,6 +67,7 @@ class SettingsController extends Controller
             'dana_number' => ['label' => 'Nomor DANA', 'default' => '', 'type' => 'text', 'group' => 'Pembayaran'],
             'dana_holder' => ['label' => 'Nama Pemilik DANA', 'default' => 'CATLAB', 'type' => 'text', 'group' => 'Pembayaran'],
             'qris_image' => ['label' => 'Gambar QRIS Statis', 'default' => null, 'type' => 'image', 'group' => 'Pembayaran'],
+            'qris_holder' => ['label' => 'Nama Merchant QRIS', 'default' => 'CATLAB', 'type' => 'text', 'group' => 'Pembayaran'],
         ];
     }
 

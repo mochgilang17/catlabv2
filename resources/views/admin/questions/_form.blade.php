@@ -12,7 +12,7 @@
             $initialOptions[] = [
                 'label' => $opt->label,
                 'text' => $opt->option_text,
-                'image' => $opt->image_path ? asset('storage/'.$opt->image_path) : null,
+                'image' => $opt->image_path ? public_url($opt->image_path) : null,
                 'is_correct' => (bool) $opt->is_correct,
                 'weight' => (int) $opt->weight,
             ];
@@ -56,7 +56,7 @@
                     <p class="mt-1 text-xs text-slate-400">JPG, PNG, atau WEBP. Maks 5 MB.</p>
                     @error('image') <p class="form-error">{{ $message }}</p> @enderror
                     @if($question?->image_path)
-                        <img src="{{ asset('storage/'.$question->image_path) }}" alt="Gambar soal saat ini"
+                        <img src="{{ public_url($question->image_path) }}" alt="Gambar soal saat ini"
                              class="mt-3 max-h-40 w-auto rounded-lg border border-slate-200">
                     @endif
                 </div>

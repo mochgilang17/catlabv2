@@ -45,7 +45,7 @@
                                 <td class="max-w-lg">
                                     <div class="flex items-start gap-2">
                                         @if($tq->question->image_path)
-                                            <img src="{{ asset('storage/'.$tq->question->image_path) }}" alt="Gambar soal"
+                                            <img src="{{ public_url($tq->question->image_path) }}" alt="Gambar soal"
                                                  class="h-10 w-10 shrink-0 rounded border border-slate-200 object-cover">
                                         @endif
                                         <p class="line-clamp-2 text-slate-700">{{ $tq->question->question_text }}</p>

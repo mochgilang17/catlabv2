@@ -35,7 +35,7 @@
                     <option value="">Semua</option>
                     @foreach($methods as $key => $label)
                         <option value="{{ $key }}" {{ request('method') === $key ? 'selected' : '' }}>
-                            {{ $key === 'transfer_bank' ? 'Transfer DANA' : 'QRIS' }}
+                            {{ $label }}
                         </option>
                     @endforeach
                 </select>
@@ -79,7 +79,7 @@
                                 <td class="whitespace-nowrap">{{ rupiah($trx->amount) }}</td>
                                 <td class="font-mono text-xs">{{ $trx->unique_code ? '+' . $trx->unique_code : '—' }}</td>
                                 <td class="whitespace-nowrap font-semibold text-navy-900">{{ rupiah($trx->totalPayable()) }}</td>
-                                <td class="text-slate-500">{{ $trx->payment_method === 'transfer_bank' ? 'Transfer DANA' : 'QRIS' }}</td>
+                                <td class="text-slate-500">{{ config('catlab.payment_methods.' . $trx->payment_method, $trx->payment_method) }}</td>
                                 <td class="whitespace-nowrap text-slate-500">{{ $trx->created_at->translatedFormat('d M Y, H:i') }}</td>
                                 <td class="whitespace-nowrap text-slate-500">{{ $trx->confirmed_at?->translatedFormat('d M Y, H:i') ?? '—' }}</td>
                                 <td><x-status-badge :status="$trx->status" /></td>

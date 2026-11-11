@@ -1,14 +1,14 @@
 @php
     $options = [];
-    if ($midtransEnabled) {
-        $options['midtrans'] = ['label' => 'Midtrans (Online)', 'note' => 'Bayar otomatis, kuota aktif langsung.'];
-    }
-    foreach ($manualMethods as $key => $label) {
+    foreach ($paymentMethods as $key => $label) {
         $options[$key] = [
-            'label' => $key === 'transfer_bank' ? 'Transfer DANA' : ($key === 'qris' ? 'QRIS' : $label),
-            'note' => $key === 'transfer_bank'
-                ? 'Transfer ke nomor DANA CATLAB, lalu unggah bukti. Diverifikasi admin.'
-                : 'Scan QRIS statis CATLAB, lalu unggah bukti. Diverifikasi admin.',
+            'label' => $label,
+            'note' => match ($key) {
+                'midtrans' => 'Bayar otomatis, kuota aktif langsung.',
+                'transfer_bank' => 'Transfer ke nomor DANA CATLAB, lalu unggah bukti. Diverifikasi admin.',
+                'qris' => 'Scan QRIS statis CATLAB, lalu unggah bukti. Diverifikasi admin.',
+                default => 'Pembayaran diverifikasi admin.',
+            },
         ];
     }
 @endphp
@@ -51,8 +51,7 @@
                         Transfer DANA dikenakan kode unik 3 digit agar nominal pesanan mudah dicocokkan admin.
                         Total akhir ditampilkan di halaman pembayaran.
                     </p>
-                    @endif
-                </dl>
+                    @endif                </dl>
             </div>
 
             {{-- Metode Pembayaran --}}

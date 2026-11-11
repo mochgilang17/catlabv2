@@ -6,6 +6,7 @@ use App\Models\Package;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\UserPackage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -199,6 +200,9 @@ class ManualPaymentTest extends TestCase
 
     public function test_metode_midtrans_tidak_memakai_kode_unik(): void
     {
+        // Metode online hanya tersedia bila gateway benar-benar aktif.
+        config(['catlab.midtrans.enabled' => true]);
+
         $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
 
         $trx = $this->checkout($user, 'midtrans');
@@ -208,8 +212,49 @@ class ManualPaymentTest extends TestCase
         $this->assertSame('pending', $trx->status);
     }
 
+    public function test_metode_online_ditolak_bila_gateway_belum_aktif(): void
+    {
+        config(['catlab.midtrans.enabled' => false]);
+
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
+
+        $this->actingAs($user)
+            ->post(route('user.transactions.store', $this->package()), ['payment_method' => 'midtrans'])
+            ->assertSessionHas('error');
+
+        $this->assertSame(0, Transaction::count());
+    }
+
+    public function test_metode_tidak_dikenal_ditolak(): void
+    {
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
+
+        foreach (['ewallet', 'virtual_account', 'ngawur'] as $method) {
+            $this->actingAs($user)
+                ->post(route('user.transactions.store', $this->package()), ['payment_method' => $method])
+                ->assertSessionHas('error');
+        }
+
+        $this->assertSame(0, Transaction::count());
+    }
+
+    public function test_endpoint_simulasi_bayar_mati_secara_default(): void
+    {
+        config(['catlab.payment_simulation' => false]);
+
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true, 'paid_quota' => 0]);
+        $trx = $this->checkout($user);
+
+        $this->actingAs($user)->post(route('user.transactions.pay', $trx))->assertNotFound();
+
+        $this->assertSame('pending', $trx->fresh()->status);
+        $this->assertSame(0, $user->fresh()->paid_quota);
+    }
+
     public function test_admin_hanya_melihat_transaksi_manual(): void
     {
+        config(['catlab.midtrans.enabled' => true]);
+
         $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
         $manual = $this->checkout($user, 'transfer_bank');
@@ -235,11 +280,38 @@ class ManualPaymentTest extends TestCase
             ->assertDontSee('value="qris"', false);
     }
 
+    public function test_metode_manual_disembunyikan_bila_setting_disimpan_kosong(): void
+    {
+        // Admin menyimpan form Pengaturan dengan field kosong -> tersimpan ''.
+        Setting::set('dana_number', '');
+        Setting::set('qris_image', '');
+
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
+
+        $this->actingAs($user)->get(route('user.transactions.create', $this->package()))
+            ->assertOk()
+            ->assertDontSee('value="transfer_bank"', false)
+            ->assertDontSee('value="qris"', false);
+    }
+
+    public function test_gambar_qris_dirender_lewat_disk_publik(): void
+    {
+        Storage::fake('public');
+        Setting::set('qris_image', 'settings/qris.png');
+
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
+        $trx = $this->checkout($user, 'qris');
+
+        $this->actingAs($user)->get(route('user.transactions.show', $trx))
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url('settings/qris.png'), false);
+    }
+
     public function test_halaman_pembayaran_dan_admin_bisa_dirender(): void
     {
         Storage::fake('local');
-        \App\Models\Setting::set('dana_number', '081234567890');
-        \App\Models\Setting::set('dana_holder', 'CATLAB');
+        Setting::set('dana_number', '081234567890');
+        Setting::set('dana_holder', 'CATLAB');
 
         $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);

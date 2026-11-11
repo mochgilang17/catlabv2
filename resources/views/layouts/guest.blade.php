@@ -8,7 +8,7 @@
 
     @php($logoPath = setting('site_logo'))
     @if($logoPath)
-        <link rel="shortcut icon" href="{{ asset('storage/' . $logoPath) }}" type="image/png">
+        <link rel="shortcut icon" href="{{ public_url($logoPath) }}" type="image/png">
     @else
         <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     @endif

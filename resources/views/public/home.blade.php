@@ -2,7 +2,7 @@
     $user = auth()->user();
     $heroImage = setting('slider_image_1');
     $founder = [
-        'photo' => $heroImage ? asset('storage/' . $heroImage) : asset('storage/foto/founder.png'),
+        'photo' => $heroImage ? public_url($heroImage) : public_url('foto/founder.png'),
         'name' => setting('founder_1_name', 'dr. Iskandar Ahmaddien'),
         'role' => setting('founder_1_title', 'ASN | Dosen'),
     ];
