@@ -3,7 +3,11 @@
 /public/hot
 /public/storage
 /storage/*.key
-/vendor
+# vendor/ SENGAJA di-commit: build environment Git Deploy Hostinger memblokir
+# proc_open sehingga `composer install` gagal di sana. Isinya hasil
+# `composer install --no-dev --no-scripts --optimize-autoloader`.
+# Setelah mengubah dependency, jalankan perintah itu lagi lalu commit vendor/.
+#/vendor
 .env
 .env.backup
 .env.local.backup
