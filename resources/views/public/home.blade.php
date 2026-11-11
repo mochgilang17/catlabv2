@@ -1,8 +1,10 @@
 @php
     $user = auth()->user();
-    $heroImage = setting('slider_image_1');
+    // Foto founder diambil dari setting "Foto Founder 1", bukan slider hero.
+    // slider_image_1 dipakai sebagai cadangan agar data lama tetap tampil.
+    $founderPhoto = setting('founder_1_photo') ?: setting('slider_image_1');
     $founder = [
-        'photo' => $heroImage ? public_url($heroImage) : public_url('foto/founder.png'),
+        'photo' => $founderPhoto ? public_url($founderPhoto) : public_url('foto/founder.png'),
         'name' => setting('founder_1_name', 'dr. Iskandar Ahmaddien'),
         'role' => setting('founder_1_title', 'ASN | Dosen'),
     ];
@@ -276,9 +278,15 @@
                                     Segera Hadir
                                 </button>
                             @else
-                                <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all bg-sky-500 hover:bg-sky-600 text-white shadow-md shadow-sky-200">
-                                    Pilih Paket Ini
-                                </a>
+                                @auth
+                                    <a href="{{ route('user.transactions.create', $package) }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all bg-sky-500 hover:bg-sky-600 text-white shadow-md shadow-sky-200">
+                                        Pilih Paket Ini
+                                    </a>
+                                @else
+                                    <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center py-3 rounded-full text-xs sm:text-sm font-semibold transition-all bg-sky-500 hover:bg-sky-600 text-white shadow-md shadow-sky-200">
+                                        Pilih Paket Ini
+                                    </a>
+                                @endauth
                             @endif
                         </div>
                     </div>
