@@ -4,6 +4,9 @@
     $selected = collect(old('question_ids', $examSet && $examSet->relationLoaded('examSetQuestions') ? $examSet->examSetQuestions->pluck('question_id')->all() : []))
         ->map(fn ($id) => (int) $id)
         ->all();
+    $selectedPackages = collect(session()->hasOldInput() ? old('package_ids', []) : $examSet?->packages->modelKeys())
+        ->map(fn ($id) => (int) $id)
+        ->all();
     $totalQuestions = $questions->flatten()->count();
 @endphp
 
@@ -57,21 +60,24 @@
             Paket soal ini GRATIS untuk semua user
         </label>
 
-        <div>
-            <label for="package_ids" class="form-label">Dibuka oleh Paket Jual</label>
-            <select id="package_ids" name="package_ids[]" multiple size="4" class="form-select">
-                @php
-                    $selectedPackages = collect(old('package_ids', $examSet && $examSet->relationLoaded('packages') ? $examSet->packages->pluck('id')->all() : []))->map(fn ($id) => (int) $id)->all();
-                @endphp
+        <fieldset aria-describedby="package-ids-help">
+            <legend class="form-label">Dibuka oleh Paket Jual</legend>
+            <p id="package-ids-help" class="mb-2 text-sm text-slate-500">Centang satu atau beberapa paket jual. Pengguna cukup memiliki salah satu paket yang dipilih. Jika akses gratis aktif, pilihan ini tetap tersimpan.</p>
+            <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2">
                 @forelse($packages as $package)
-                    <option value="{{ $package->id }}" @selected(in_array($package->id, $selectedPackages, true))>{{ $package->name }}</option>
+                    <label class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                        <input type="checkbox" name="package_ids[]" value="{{ $package->id }}"
+                               class="rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                               @checked(in_array($package->id, $selectedPackages, true))>
+                        <span>{{ $package->name }}</span>
+                    </label>
                 @empty
-                    <option disabled>Belum ada paket jual.</option>
+                    <p class="px-3 py-2 text-sm text-slate-500">Belum ada paket jual.</p>
                 @endforelse
-            </select>
-            <p class="mt-1 text-xs text-slate-400">Pilih satu atau lebih. Paket soal ini terbuka bila user memiliki salah satu paket jual yang dipilih. (Diabaikan bila ditandai GRATIS.)</p>
+            </div>
             @error('package_ids') <p class="form-error">{{ $message }}</p> @enderror
-        </div>
+            @error('package_ids.*') <p class="form-error">{{ $message }}</p> @enderror
+        </fieldset>
     </div>
 
     @php
