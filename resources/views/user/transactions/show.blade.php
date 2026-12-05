@@ -145,7 +145,7 @@
                 @else
                     <dl class="mb-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="text-slate-500">Nomor DANA</dt>
+                            <dt class="text-slate-500">Rekening Tujuan</dt>
                             <dd class="flex items-center gap-2">
                                 <span class="font-mono font-bold text-slate-800">{{ $danaNumber ?: '—' }}</span>
                                 @if($danaNumber)
@@ -168,8 +168,8 @@
                         </div>
                     </dl>
                     <ol class="mb-4 list-decimal space-y-1 pl-5 text-sm text-slate-600">
-                        <li>Buka aplikasi DANA, pilih Kirim / Transfer ke nomor <strong>{{ $danaNumber ?: '—' }}</strong>.</li>
-                        <li>Transfer <strong>tepat {{ rupiah($total) }}</strong> — termasuk 3 digit kode unik. Nominal berbeda membuat verifikasi lebih lambat.</li>
+                        <li>Transfer ke rekening <strong>{{ $danaNumber ?: '—' }}</strong> lewat mobile banking, ATM, atau teller.</li>
+                        <li>Transfer <strong>tepat {{ rupiah($total) }}</strong>@if($transaction->unique_code > 0) — sudah termasuk 3 digit kode unik.@endif Nominal berbeda membuat verifikasi lebih lambat.</li>
                         <li>Simpan bukti transfer, lalu unggah di form bukti pembayaran.</li>
                     </ol>
                 @endif
@@ -212,7 +212,7 @@
                     <div>
                         <label for="reference" class="mb-1 block text-sm font-semibold text-slate-700">Nomor Referensi <span class="font-normal text-slate-400">(opsional)</span></label>
                         <input id="reference" type="text" name="reference" maxlength="100" value="{{ old('reference', $transaction->payment_reference) }}"
-                               class="form-input" placeholder="ID transaksi / nomor referensi DANA">
+                               class="form-input" placeholder="Nomor referensi / ID transaksi dari bank">
                         @error('reference') <p class="form-error mt-1">{{ $message }}</p> @enderror
                     </div>
 

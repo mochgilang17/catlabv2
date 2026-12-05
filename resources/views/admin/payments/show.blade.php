@@ -50,7 +50,7 @@
                     <img src="{{ route('admin.payments.proof', $transaction) }}" alt="Bukti pembayaran {{ $transaction->invoice_number }}"
                          class="max-h-[420px] w-auto rounded-xl border border-slate-200 object-contain">
                 </a>
-                <p class="mt-2 text-xs text-slate-500">Klik gambar untuk membuka ukuran penuh. Cocokkan dengan mutasi DANA sebelum menyetujui.</p>
+                <p class="mt-2 text-xs text-slate-500">Klik gambar untuk membuka ukuran penuh. Cocokkan dengan mutasi rekening bank sebelum menyetujui.</p>
             @else
                 <p class="text-sm text-slate-500">Pelanggan belum mengunggah bukti pembayaran.</p>
             @endif
@@ -61,7 +61,7 @@
             <div class="card space-y-4 p-6">
                 <h2 class="font-bold text-navy-900">Keputusan Verifikasi</h2>
                 <p class="text-sm text-slate-600">
-                    Periksa dulu mutasi DANA / riwayat transaksi QRIS di aplikasi merchant. Jangan menyetujui sebelum dana benar-benar masuk.
+                    Periksa dulu mutasi rekening bank / riwayat transaksi QRIS di aplikasi merchant. Jangan menyetujui sebelum dana benar-benar masuk.
                 </p>
 
                 <div class="flex flex-wrap justify-end gap-3">
@@ -94,7 +94,7 @@
                 </p>
                 <label class="mt-4 flex items-start gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
                     <input type="checkbox" x-model="checked" class="mt-0.5 rounded border-amber-300 text-amber-600 focus:ring-amber-500">
-                    <span>Saya sudah memeriksa mutasi rekening DANA dan memastikan dana benar-benar diterima.</span>
+                    <span>Saya sudah memeriksa mutasi rekening bank dan memastikan dana benar-benar diterima.</span>
                 </label>
                 <form method="POST" action="{{ route('admin.payments.approve', $transaction) }}" class="mt-5 flex justify-end gap-3">
                     @csrf

@@ -5,7 +5,7 @@
             'label' => $label,
             'note' => match ($key) {
                 'midtrans' => 'Bayar otomatis, kuota aktif langsung.',
-                'transfer_bank' => 'Transfer ke nomor DANA CATLAB, lalu unggah bukti. Diverifikasi admin.',
+                'transfer_bank' => 'Transfer ke rekening CATLAB, lalu unggah bukti. Diverifikasi admin.',
                 'qris' => 'Scan QRIS statis CATLAB, lalu unggah bukti. Diverifikasi admin.',
                 default => 'Pembayaran diverifikasi admin.',
             },
@@ -48,7 +48,11 @@
                     </div>
                     @if(isset($manualMethods['transfer_bank']))
                     <p class="text-xs text-slate-500">
-                        Transfer DANA dikenakan kode unik 3 digit agar nominal pesanan mudah dicocokkan admin.
+                        @if(setting('manual_unique_code_enabled', '1') === '1')
+                            Transfer bank dikenakan kode unik 3 digit agar nominal pesanan mudah dicocokkan admin.
+                        @else
+                            Transfer bank memakai nominal tepat, tanpa kode unik.
+                        @endif
                         Total akhir ditampilkan di halaman pembayaran.
                     </p>
                     @endif                </dl>

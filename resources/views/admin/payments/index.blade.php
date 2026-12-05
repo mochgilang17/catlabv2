@@ -1,6 +1,6 @@
 <x-layouts.admin title="Verifikasi Pembayaran" active="payments">
     <div class="space-y-6">
-        <x-page-header title="Verifikasi Pembayaran" subtitle="Cek mutasi DANA / QRIS, lalu setujui atau tolak bukti pembayaran manual." />
+        <x-page-header title="Verifikasi Pembayaran" subtitle="Cek mutasi rekening bank / QRIS, lalu setujui atau tolak bukti pembayaran manual." />
 
         @if(session('success'))
             <x-alert type="success" dismissible>{{ session('success') }}</x-alert>

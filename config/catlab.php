@@ -35,7 +35,7 @@ return [
     // pelanggan bisa lolos dari pembayaran.
     'payment_methods' => [
         'midtrans' => 'Midtrans (Online)',
-        'transfer_bank' => 'Transfer DANA',
+        'transfer_bank' => 'Transfer Bank',
         'qris' => 'QRIS',
     ],
 
